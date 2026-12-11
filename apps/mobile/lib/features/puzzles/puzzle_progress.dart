@@ -49,6 +49,19 @@ class PuzzleProgress {
 
   bool dailyDoneOn(DateTime day) => lastDaily == dayKey(day);
 
+  /// Days with a solved daily puzzle. Also derives the days covered by the
+  /// current streak, so progress saved before [dailyDays] existed still shows.
+  Set<String> solvedDailyDays() {
+    final days = {...dailyDays};
+    final last = lastDaily == null ? null : DateTime.tryParse(lastDaily!);
+    if (last != null) {
+      for (var i = 0; i < min(dailyStreak, 60); i++) {
+        days.add(dayKey(DateTime(last.year, last.month, last.day - i)));
+      }
+    }
+    return days;
+  }
+
   /// Streak still alive today (done today or yesterday), otherwise 0.
   int currentDailyStreak(DateTime today) {
     if (lastDaily == null) return 0;

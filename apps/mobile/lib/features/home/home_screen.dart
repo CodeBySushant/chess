@@ -15,6 +15,10 @@ import '../settings/settings_controller.dart';
 
 const _cardRadius = 18.0;
 
+/// Gold that stays readable: bright on dark backgrounds, deeper on light ones.
+Color _accent(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ? KColors.goldLight : const Color(0xFF9A6B1F);
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -158,7 +162,7 @@ class _Header extends StatelessWidget {
           'assets/pieces/cburnett/wN.svg',
           width: 40,
           height: 40,
-          colorFilter: const ColorFilter.mode(KColors.goldLight, BlendMode.srcIn),
+          colorFilter: ColorFilter.mode(_accent(context), BlendMode.srcIn),
           semanticsLabel: 'Kingside',
         ),
         const SizedBox(width: KSpace.sm),
@@ -168,7 +172,7 @@ class _Header extends StatelessWidget {
               TextSpan(text: 'King', style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
               TextSpan(
                 text: 'side',
-                style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: KColors.goldLight),
+                style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: _accent(context)),
               ),
             ],
           ),
@@ -216,13 +220,13 @@ class _ContinueBanner extends StatelessWidget {
     final who = c.mode == GameMode.passAndPlay ? 'Pass & Play' : 'vs ${EngineLevel.byId(c.level).name}';
     return _Tappable(
       onTap: () => context.push('/game', extra: GameRouteArgs(c, resume: saved)),
-      color: KColors.goldLight.withValues(alpha: 0.08),
-      border: KColors.goldLight.withValues(alpha: 0.45),
+      color: _accent(context).withValues(alpha: 0.08),
+      border: _accent(context).withValues(alpha: 0.45),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            const Icon(Icons.history_toggle_off, color: KColors.goldLight),
+            Icon(Icons.history_toggle_off, color: _accent(context)),
             const SizedBox(width: KSpace.md),
             Expanded(
               child: Text(
@@ -231,7 +235,7 @@ class _ContinueBanner extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const Icon(Icons.chevron_right, color: KColors.goldLight),
+            Icon(Icons.chevron_right, color: _accent(context)),
           ],
         ),
       ),
@@ -247,7 +251,7 @@ class _PlayCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    const dark = Color(0xFF1B1206);
+    const ink = Color(0xFF1B1206);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -260,15 +264,16 @@ class _PlayCards extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [KColors.goldLight, Color(0xFFE2B35C), KColors.goldDeep],
               ),
-              shadow: KColors.gold.withValues(alpha: 0.35),
+              shadow: KColors.gold.withValues(alpha: 0.30),
               child: _PlayCardContent(
                 icon: Icons.play_arrow_rounded,
-                iconColor: dark,
+                iconColor: ink,
+                iconBg: ink.withValues(alpha: 0.10),
                 title: 'Play Computer',
                 subtitle: 'Practice vs AI',
-                titleStyle: t.titleMedium?.copyWith(color: dark, fontWeight: FontWeight.w700),
-                subtitleStyle: t.bodyMedium?.copyWith(color: dark.withValues(alpha: 0.75)),
-                chevronColor: dark,
+                titleStyle: t.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.w700),
+                subtitleStyle: t.bodyMedium?.copyWith(color: ink.withValues(alpha: 0.72)),
+                chevronColor: ink,
               ),
             ),
           ),
@@ -280,7 +285,8 @@ class _PlayCards extends StatelessWidget {
               border: scheme.outline,
               child: _PlayCardContent(
                 icon: Icons.people_alt_rounded,
-                iconColor: scheme.onSurface,
+                iconColor: _accent(context),
+                iconBg: _accent(context).withValues(alpha: 0.12),
                 title: 'Pass & Play',
                 subtitle: 'Play with a friend',
                 titleStyle: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -295,10 +301,13 @@ class _PlayCards extends StatelessWidget {
   }
 }
 
+/// Icon badge and chevron on top, title and subtitle below, so the text
+/// gets the full card width on phones.
 class _PlayCardContent extends StatelessWidget {
   const _PlayCardContent({
     required this.icon,
     required this.iconColor,
+    required this.iconBg,
     required this.title,
     required this.subtitle,
     required this.titleStyle,
@@ -308,6 +317,7 @@ class _PlayCardContent extends StatelessWidget {
 
   final IconData icon;
   final Color iconColor;
+  final Color iconBg;
   final String title;
   final String subtitle;
   final TextStyle? titleStyle;
@@ -316,29 +326,42 @@ class _PlayCardContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(14, 18, 8, 18),
-        child: Row(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 34, color: iconColor),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(title, style: titleStyle, maxLines: 1),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: subtitleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                ],
-              ),
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+                  child: Icon(icon, size: 28, color: iconColor),
+                ),
+                const Spacer(),
+                Icon(Icons.chevron_right_rounded, color: chevronColor),
+              ],
             ),
-            Icon(Icons.chevron_right, color: chevronColor),
+            const SizedBox(height: 14),
+            _OneLine(title, style: titleStyle),
+            const SizedBox(height: 2),
+            _OneLine(subtitle, style: subtitleStyle),
           ],
         ),
+      );
+}
+
+/// A single line that shrinks slightly instead of cutting off with "...".
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text, {this.style});
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(text, style: style, maxLines: 1),
       );
 }
 
@@ -351,108 +374,95 @@ class _DailyPuzzleStreakCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(puzzleProgressProvider);
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final streak = p.currentDailyStreak(now);
     final doneToday = p.dailyDoneOn(now);
+    final solved = p.solvedDailyDays();
+    final monday = today.subtract(Duration(days: today.weekday - 1));
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final accent = _accent(context);
 
-    final monday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
-    final solved = p.dailyDays.toSet();
-
-    final left = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+    final title = Row(
       children: [
-        Row(
-          children: [
-            const Icon(Icons.extension_rounded, color: KColors.goldLight, size: 34),
-            const SizedBox(width: 10),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Daily Puzzle', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                    Text(
-                      doneToday ? 'Solved today. Nice!' : "Solve today's challenge",
-                      style: t.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+        Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+          child: Icon(Icons.extension_rounded, color: accent, size: 28),
         ),
-        const SizedBox(height: KSpace.lg),
-        OutlinedButton(
-          onPressed: () => context.push('/puzzles/daily'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: KColors.goldLight,
-            side: const BorderSide(color: KColors.goldLight, width: 1.5),
-            minimumSize: const Size(0, 46),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            textStyle: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(doneToday ? 'Play Again' : 'Solve Puzzle'),
-                const SizedBox(width: 6),
-                const Icon(Icons.arrow_forward, size: 18),
-              ],
-            ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _OneLine('Daily Puzzle', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              _OneLine(
+                doneToday ? 'Solved today. Nice!' : "Solve today's challenge",
+                style: t.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ],
           ),
         ),
       ],
     );
 
-    final right = Column(
+    final button = OutlinedButton(
+      onPressed: () => context.push('/puzzles/daily'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: accent,
+        side: BorderSide(color: accent, width: 1.5),
+        minimumSize: const Size.fromHeight(48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(doneToday ? 'Play Again' : 'Solve Puzzle'),
+          const SizedBox(width: 6),
+          const Icon(Icons.arrow_forward_rounded, size: 18),
+        ],
+      ),
+    );
+
+    final streakLabel = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFF7A1A), size: 26),
-            const SizedBox(width: 4),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: '$streak-day', style: const TextStyle(color: KColors.goldLight)),
-                  const TextSpan(text: ' streak'),
-                ],
-              ),
-              style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ],
+        const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFF7A1A), size: 22),
+        const SizedBox(width: 4),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: '$streak-day', style: TextStyle(color: accent)),
+              const TextSpan(text: ' streak'),
+            ],
           ),
-        ),
-        const SizedBox(height: KSpace.md),
-        LayoutBuilder(
-          builder: (context, c) {
-            // Boxes shrink to fit: 7 boxes and 6 gaps of 4.
-            final box = ((c.maxWidth - 6 * 4) / 7).clamp(8.0, 34.0);
-            return Row(
-              children: [
-                for (var i = 0; i < 7; i++)
-                  Expanded(
-                    child: _DayBox(
-                      size: box,
-                      label: _labels[i],
-                      done: solved.contains(dayKey(monday.add(Duration(days: i)))),
-                      future: monday.add(Duration(days: i)).isAfter(now),
-                    ),
-                  ),
-              ],
-            );
-          },
+          style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
+    );
+
+    final week = LayoutBuilder(
+      builder: (context, c) {
+        final slot = c.maxWidth / 7;
+        final box = (slot - 8).clamp(8.0, 36.0);
+        final short = slot < 34; // single letters when space is tight
+        return Row(
+          children: [
+            for (var i = 0; i < 7; i++)
+              Expanded(
+                child: _DayBox(
+                  size: box,
+                  label: short ? _labels[i][0] : _labels[i],
+                  done: solved.contains(dayKey(monday.add(Duration(days: i)))),
+                  isToday: i == today.weekday - 1,
+                  future: i > today.weekday - 1,
+                ),
+              ),
+          ],
+        );
+      },
     );
 
     return Container(
@@ -464,23 +474,43 @@ class _DailyPuzzleStreakCard extends ConsumerWidget {
       ),
       child: LayoutBuilder(
         builder: (context, c) {
-          // Side by side when there's room (as in the design), stacked on narrow phones.
-          if (c.maxWidth >= 290) {
-            // No IntrinsicHeight here: the day row uses a LayoutBuilder, which can't report intrinsics.
+          if (c.maxWidth >= 440) {
+            // Tablets and wide screens: the two-column layout from the design.
             return Row(
               children: [
-                Expanded(flex: 11, child: left),
-                SizedBox(
-                  width: 24,
-                  child: Center(child: Container(width: 1, height: 104, color: scheme.outline)),
+                Expanded(
+                  flex: 10,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [title, const SizedBox(height: 16), button]),
                 ),
-                Expanded(flex: 12, child: right),
+                SizedBox(
+                  width: 32,
+                  child: Center(child: Container(width: 1, height: 110, color: scheme.outline)),
+                ),
+                Expanded(
+                  flex: 13,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [streakLabel, const SizedBox(height: 14), week]),
+                ),
               ],
             );
           }
+          // Phones: stacked, so the week row gets the full width.
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [left, Divider(height: 32, color: scheme.outline), right],
+            children: [
+              title,
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  streakLabel,
+                  const Spacer(),
+                  Text('This week', style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                ],
+              ),
+              const SizedBox(height: 10),
+              week,
+              const SizedBox(height: 16),
+              button,
+            ],
           );
         },
       ),
@@ -489,35 +519,56 @@ class _DailyPuzzleStreakCard extends ConsumerWidget {
 }
 
 class _DayBox extends StatelessWidget {
-  const _DayBox({required this.size, required this.label, required this.done, required this.future});
+  const _DayBox({
+    required this.size,
+    required this.label,
+    required this.done,
+    required this.isToday,
+    required this.future,
+  });
+
   final double size;
   final String label;
   final bool done;
+  final bool isToday;
   final bool future;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final accent = _accent(context);
+    final border = isToday && !done
+        ? Border.all(color: accent, width: 1.8)
+        : done
+            ? null
+            : Border.all(color: scheme.outline.withValues(alpha: future ? 0.5 : 1), width: 1.5);
     return Semantics(
       label: '$label ${done ? 'solved' : 'not solved'}',
       child: Column(
         children: [
-          Container(
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
             width: size,
             height: size,
             decoration: BoxDecoration(
               color: done ? const Color(0xFF34C759) : Colors.transparent,
-              borderRadius: BorderRadius.circular(size * 0.24),
-              border: done ? null : Border.all(color: scheme.outline.withValues(alpha: future ? 0.6 : 1), width: 1.5),
+              borderRadius: BorderRadius.circular(size * 0.26),
+              border: border,
             ),
             child: done ? Icon(Icons.check_rounded, color: Colors.white, size: size * 0.66) : null,
           ),
           const SizedBox(height: 6),
-          SizedBox(
-            width: size + 4,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(label, maxLines: 1, style: Theme.of(context).textTheme.bodySmall),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: t.bodySmall?.copyWith(
+                fontSize: 12,
+                fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
+                color: isToday ? accent : scheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],
@@ -540,13 +591,13 @@ class _RecentGameTile extends StatelessWidget {
     final outcome = outcomeFor(game);
 
     final (String label, Color color, IconData icon) = switch (outcome) {
-      Outcome.win => ('Won', const Color(0xFF34C759), Icons.emoji_events_rounded),
+      Outcome.win => ('Won', const Color(0xFF2EB350), Icons.emoji_events_rounded),
       Outcome.loss => ('Lost', KColors.danger, Icons.flag_rounded),
-      Outcome.draw => ('Draw', scheme.onSurface, Icons.handshake_rounded),
+      Outcome.draw => ('Draw', scheme.onSurfaceVariant, Icons.handshake_rounded),
       null => (
           game.result.winner == null ? 'Draw' : '${game.result.winner!.name == 'white' ? 'White' : 'Black'} won',
-          scheme.onSurface,
-          Icons.people_alt_rounded,
+          scheme.onSurfaceVariant,
+          game.result.winner == null ? Icons.handshake_rounded : Icons.emoji_events_rounded,
         ),
     };
     final tc = c.timeControl == null ? 'No clock' : '${c.timeControl!.minutes} min';
@@ -554,15 +605,15 @@ class _RecentGameTile extends StatelessWidget {
     return _Tappable(
       onTap: () => context.push('/history/${game.id}'),
       color: scheme.surfaceContainer,
-      border: scheme.outline.withValues(alpha: 0.6),
-      radius: 14,
+      border: scheme.outline.withValues(alpha: 0.7),
+      radius: 16,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
         child: Row(
           children: [
             Container(
-              width: 50,
-              height: 50,
+              width: 46,
+              height: 46,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 gradient: LinearGradient(
@@ -575,45 +626,53 @@ class _RecentGameTile extends StatelessWidget {
               ),
               child: Icon(vsComputer ? Icons.memory_rounded : Icons.people_alt_rounded, color: KColors.goldLight),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
-              flex: 5,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    vsComputer ? level.name : 'Pass & Play',
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: vsComputer ? level.name : 'Pass & Play'),
+                        if (vsComputer)
+                          TextSpan(
+                            text: '  ${level.approxRating}',
+                            style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w400),
+                          ),
+                      ],
+                    ),
                     style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
-                    vsComputer ? '(${level.approxRating})' : '(local)',
-                    style: t.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-            Icon(icon, color: color == scheme.onSurface ? scheme.onSurfaceVariant : color, size: 26),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 4,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: t.titleMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  const SizedBox(height: 2),
                   Text(
                     '$tc · ${timeAgo(game.endedAt)}',
-                    style: t.bodySmall,
+                    style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 16, color: color),
+                  const SizedBox(width: 4),
+                  Text(label, style: t.labelLarge?.copyWith(color: color, fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
           ],
         ),
       ),
