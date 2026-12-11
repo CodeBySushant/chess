@@ -47,7 +47,7 @@ class PlayScreen extends ConsumerWidget {
                       title: 'Play Computer',
                       subtitle: 'Five levels, from Beginner to Expert',
                       icon: Icons.memory_rounded,
-                      art: const _PieceArt(['wN'], tint: Color(0xFF2A2114)),
+                      art: const _PieceArt(['wN'], tint: KColors.onGold),
                       gold: true,
                       onTap: () => showGameSetup(context, GameMode.vsComputer, replacesSaved: hasSaved),
                     ),
@@ -105,7 +105,7 @@ class _ModeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    const ink = Color(0xFF1B1206);
+    const ink = KColors.onGold;
     final fg = gold ? ink : scheme.onSurface;
     final sub = gold ? ink.withValues(alpha: 0.72) : scheme.onSurfaceVariant;
     final accent = accentGold(context);
@@ -116,7 +116,7 @@ class _ModeCard extends StatelessWidget {
           ? const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [KColors.goldLight, Color(0xFFE2B35C), KColors.goldDeep],
+              colors: KColors.goldGradient,
             )
           : null,
       color: gold ? null : scheme.surfaceContainer,

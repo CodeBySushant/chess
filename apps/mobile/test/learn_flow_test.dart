@@ -51,8 +51,8 @@ void main() {
 
     await tester.tap(find.text('Learn').last);
     await tester.pumpAndSettle();
-    expect(find.text('Learning Tools'), findsOneWidget);
-    expect(find.text('AI Coach'), findsOneWidget);
+    expect(find.text('Topics'), findsOneWidget);
+    expect(find.text('Train'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Interactive Lessons'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Interactive Lessons'));

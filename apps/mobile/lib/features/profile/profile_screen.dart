@@ -304,10 +304,10 @@ class _RatingsStrip extends StatelessWidget {
       if (outcomeFor(g) == Outcome.win) bestWin = math.max(bestWin, EngineLevel.byId(g.config.level).approxRating);
     }
     final cells = [
-      _Cell(Icons.extension_rounded, const Color(0xFFA889FF), '${puzzles.rating}', 'Puzzles'),
-      _Cell(Icons.bolt_rounded, const Color(0xFFF5C542), bestWin == 0 ? '–' : '$bestWin', 'Best win'),
-      _Cell(Icons.timer_rounded, const Color(0xFF4CD27A), '${puzzles.rushBest}', 'Rush best'),
-      _Cell(Icons.local_fire_department_rounded, const Color(0xFFFF7A1A), '${puzzles.bestDailyStreak}', 'Best streak'),
+      _Cell(Icons.extension_rounded, KColors.gold, '${puzzles.rating}', 'Puzzles'),
+      _Cell(Icons.bolt_rounded, KColors.gold, bestWin == 0 ? '–' : '$bestWin', 'Best win'),
+      _Cell(Icons.timer_rounded, KColors.gold, '${puzzles.rushBest}', 'Rush best'),
+      _Cell(Icons.local_fire_department_rounded, KColors.fire, '${puzzles.bestDailyStreak}', 'Best streak'),
     ];
     return Panel(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
@@ -371,7 +371,7 @@ class _StatsOverview extends StatelessWidget {
 
     final numbers = [
       _Num(Icons.sports_esports_rounded, scheme.onSurfaceVariant, r.games, 'Games'),
-      _Num(Icons.emoji_events_rounded, const Color(0xFFF5B83D), r.wins, 'Wins'),
+      _Num(Icons.emoji_events_rounded, KColors.gold, r.wins, 'Wins'),
       _Num(Icons.handshake_rounded, scheme.onSurfaceVariant, r.draws, 'Draws'),
       _Num(Icons.flag_rounded, KColors.danger, r.losses, 'Losses'),
     ];
@@ -488,7 +488,7 @@ class _WinRing extends StatelessWidget {
           width: size,
           height: size,
           child: CustomPaint(
-            painter: _RingPainter(value: v, track: scheme.outline, color: const Color(0xFF34C759)),
+            painter: _RingPainter(value: v, track: scheme.outline, color: KColors.success),
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

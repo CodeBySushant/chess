@@ -139,7 +139,7 @@ class _PlayCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    const ink = Color(0xFF1B1206);
+    const ink = KColors.onGold;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,7 +150,7 @@ class _PlayCards extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [KColors.goldLight, Color(0xFFE2B35C), KColors.goldDeep],
+                colors: KColors.goldGradient,
               ),
               shadow: KColors.gold.withValues(alpha: 0.30),
               child: _PlayCardContent(
@@ -303,7 +303,7 @@ class _DailyPuzzleStreakCard extends ConsumerWidget {
     final streakLabel = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFF7A1A), size: 22),
+        const Icon(Icons.local_fire_department_rounded, color: KColors.fire, size: 22),
         const SizedBox(width: 4),
         Text.rich(
           TextSpan(
@@ -426,7 +426,7 @@ class _DayBox extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              color: done ? const Color(0xFF34C759) : Colors.transparent,
+              color: done ? KColors.success : Colors.transparent,
               borderRadius: BorderRadius.circular(size * 0.26),
               border: border,
             ),
@@ -465,7 +465,7 @@ class _RecentGameTile extends StatelessWidget {
     final outcome = outcomeFor(game);
 
     final (String label, Color color, IconData icon) = switch (outcome) {
-      Outcome.win => ('Won', const Color(0xFF2EB350), Icons.emoji_events_rounded),
+      Outcome.win => ('Won', KColors.success, Icons.emoji_events_rounded),
       Outcome.loss => ('Lost', KColors.danger, Icons.flag_rounded),
       Outcome.draw => ('Draw', scheme.onSurfaceVariant, Icons.handshake_rounded),
       null => (

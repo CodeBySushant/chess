@@ -36,12 +36,12 @@ abstract final class AppTheme {
     final isDark = brightness == Brightness.dark;
     final scheme = ColorScheme(
       brightness: brightness,
-      primary: isDark ? KColors.emerald : KColors.emeraldDeep,
-      onPrimary: Colors.white,
-      primaryContainer: isDark ? const Color(0xFF0F3B2C) : const Color(0xFFD5F5E8),
-      onPrimaryContainer: isDark ? KColors.emeraldSoft : const Color(0xFF064E36),
-      secondary: KColors.gold,
-      onSecondary: KColors.inkDark,
+      primary: isDark ? KColors.gold : KColors.goldDeep,
+      onPrimary: isDark ? KColors.onGold : Colors.white,
+      primaryContainer: isDark ? const Color(0xFF2A241A) : const Color(0xFFF1E6D2),
+      onPrimaryContainer: isDark ? KColors.goldLight : const Color(0xFF5A4322),
+      secondary: KColors.emerald,
+      onSecondary: Colors.white,
       error: KColors.danger,
       onError: Colors.white,
       surface: surface,
@@ -119,20 +119,20 @@ abstract final class AppTheme {
       ),
       dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: isDark ? const Color(0xFF12161C) : surface,
+        backgroundColor: isDark ? const Color(0xFF101114) : surface,
         indicatorColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         height: 72,
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
             size: 26,
-            color: s.contains(WidgetState.selected) ? (isDark ? KColors.goldLight : KColors.goldDeep) : inkMuted,
+            color: s.contains(WidgetState.selected) ? (isDark ? KColors.goldLight : KColors.goldInk) : inkMuted,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => text.labelMedium?.copyWith(
             fontWeight: FontWeight.w600,
-            color: s.contains(WidgetState.selected) ? (isDark ? KColors.goldLight : KColors.goldDeep) : inkMuted,
+            color: s.contains(WidgetState.selected) ? (isDark ? KColors.goldLight : KColors.goldInk) : inkMuted,
           ),
         ),
       ),

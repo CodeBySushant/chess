@@ -4,7 +4,7 @@ import '../theme/tokens.dart';
 
 /// Gold that stays readable: bright on dark backgrounds, deeper on light ones.
 Color accentGold(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? KColors.goldLight : const Color(0xFF9A6B1F);
+    Theme.of(context).brightness == Brightness.dark ? KColors.goldLight : KColors.goldInk;
 
 const kCardRadius = 18.0;
 
@@ -18,6 +18,7 @@ class HeroBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = Theme.of(context).scaffoldBackgroundColor;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final width = MediaQuery.sizeOf(context).width;
     final height = (width * 0.95).clamp(280.0, maxHeight);
     return Positioned(
@@ -29,7 +30,11 @@ class HeroBackdrop extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(asset, fit: BoxFit.cover, alignment: const Alignment(0.75, 0), excludeFromSemantics: true),
+            // Slightly desaturated and dimmed so the photo reads rich rather than loud.
+            ColorFiltered(
+              colorFilter: ColorFilter.matrix(_tone(saturation: 0.78, brightness: dark ? 0.88 : 1.0)),
+              child: Image.asset(asset, fit: BoxFit.cover, alignment: const Alignment(0.75, 0), excludeFromSemantics: true),
+            ),
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -55,6 +60,18 @@ class HeroBackdrop extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Colour matrix that scales saturation and brightness.
+List<double> _tone({required double saturation, required double brightness}) {
+  const r = 0.2126, g = 0.7152, b = 0.0722;
+  final s = saturation, k = brightness;
+  return [
+    ((1 - s) * r + s) * k, (1 - s) * g * k, (1 - s) * b * k, 0, 0,
+    (1 - s) * r * k, ((1 - s) * g + s) * k, (1 - s) * b * k, 0, 0,
+    (1 - s) * r * k, (1 - s) * g * k, ((1 - s) * b + s) * k, 0, 0,
+    0, 0, 0, 1, 0,
+  ];
 }
 
 /// Rounded, inked card surface.

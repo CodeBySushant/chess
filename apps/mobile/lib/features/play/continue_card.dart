@@ -25,7 +25,7 @@ class ContinueCard extends ConsumerWidget {
     final who = vsComputer ? 'vs ${Bot.byLevel(c.level).name} · you play ${c.playerSide.name}' : 'Pass & Play';
     final tc = c.timeControl == null ? 'No clock' : c.timeControl!.label;
     final moveNo = (saved.moves.length + 2) ~/ 2;
-    const ink = Color(0xFF1B1206);
+    const ink = KColors.onGold;
 
     final pos = ChessPosition();
     for (final m in saved.moves) {
@@ -37,7 +37,7 @@ class ContinueCard extends ConsumerWidget {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [KColors.goldLight, Color(0xFFE2B35C), KColors.goldDeep],
+        colors: KColors.goldGradient,
       ),
       shadow: KColors.gold.withValues(alpha: 0.3),
       child: Padding(

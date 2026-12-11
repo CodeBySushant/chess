@@ -62,7 +62,7 @@ class AchievementsScreen extends ConsumerWidget {
                                       value: s.progress,
                                       minHeight: 6,
                                       backgroundColor: scheme.outline.withValues(alpha: 0.5),
-                                      color: s.earned ? const Color(0xFF34C759) : accentGold(context),
+                                      color: s.earned ? KColors.success : accentGold(context),
                                     ),
                                   ),
                                 ),
@@ -72,7 +72,7 @@ class AchievementsScreen extends ConsumerWidget {
                                       ? 'Done'
                                       : '${s.value.clamp(0, s.achievement.target)}/${s.achievement.target}',
                                   style: t.labelMedium?.copyWith(
-                                    color: s.earned ? const Color(0xFF2EB350) : scheme.onSurfaceVariant,
+                                    color: s.earned ? KColors.success : scheme.onSurfaceVariant,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),

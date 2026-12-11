@@ -25,7 +25,7 @@ class ChessBoard extends StatefulWidget {
     this.showCoordinates = true,
     this.showLegalHints = true,
     this.arrow,
-    this.arrowColor = const Color(0xCC10B981),
+    this.arrowColor = const Color(0xCC5DAE87),
     this.premove,
     this.pieceSet = 'cburnett',
   });

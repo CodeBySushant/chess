@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/tokens.dart';
 import 'achievements.dart';
 
 /// Shield badge for an achievement. Coloured when earned, grey with a lock when not.
@@ -81,7 +82,7 @@ class _ShieldPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: earned ? const [Color(0xFFF7DE9A), Color(0xFFB8862E)] : [light, deep],
+          colors: earned ? const [KColors.goldLight, KColors.goldDeep] : [light, deep],
         ).createShader(Offset.zero & size),
     );
     // Face.

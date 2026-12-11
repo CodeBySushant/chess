@@ -159,7 +159,8 @@ class SectionTitle extends StatelessWidget {
       );
 }
 
-const kLessonColor = Color(0xFFE0A84A);
-const kOpeningColor = Color(0xFF4C9BE8);
-const kEndgameColor = Color(0xFF34C759);
-const kPuzzleColor = Color(0xFF8B6CF0);
+// One accent for every Learn icon keeps the screens calm.
+const kLessonColor = KColors.gold;
+const kOpeningColor = KColors.gold;
+const kEndgameColor = KColors.gold;
+const kPuzzleColor = KColors.gold;

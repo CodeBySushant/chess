@@ -135,3 +135,9 @@ under-promotion, checkmate, stalemate, insufficient material, threefold, 50-move
 - Play redesigned, kept simple on request: hero header, gold Continue banner with a mini board of the unfinished game, and three large cards (Play Computer in gold, Pass & Play, Play Online as Coming soon) with piece art.
 - New-game sheet restyled: opponent avatars, White / Random / Black tiles, time-control cards; remembers the last choices (play.v1).
 - A first version with Quick Game and a bot carousel was removed as too busy.
+
+## Session 12: Premium palette + cleaner Learn
+- New palette: warm near-black surfaces, one champagne gold accent (metallic gradient for hero cards), muted success/danger/flame colours. Primary buttons are gold now instead of neon green.
+- Multi-colour icons removed: Learn, Profile stats and tiles use the single gold accent; bots and achievements use muted tones.
+- Hero photo is slightly desaturated and dimmed in dark mode.
+- Learn simplified: header, daily puzzle, topic cards, then one grouped "Train" list (Puzzles, Rush, Lessons, Opening/Endgame trainers, AI Coach "Soon") instead of tile grids.

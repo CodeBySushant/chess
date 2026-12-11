@@ -154,7 +154,7 @@ class _SetupSheetState extends ConsumerState<_SetupSheet> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
                 backgroundColor: KColors.gold,
-                foregroundColor: const Color(0xFF1B1206),
+                foregroundColor: KColors.onGold,
                 textStyle: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               icon: const Icon(Icons.play_arrow_rounded),

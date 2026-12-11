@@ -2,35 +2,50 @@ import 'package:flutter/material.dart';
 
 /// Kingside design tokens. Every colour, space and radius in the UI comes from here.
 abstract final class KColors {
-  // Brand
-  static const emerald = Color(0xFF10B981);
-  static const emeraldDeep = Color(0xFF0B8F63);
-  static const emeraldSoft = Color(0xFF6EE7B7);
-  static const gold = Color(0xFFD4A84B);
-  static const goldLight = Color(0xFFF4D58D);
-  static const goldDeep = Color(0xFFC08E3A);
+  // Brand: one restrained champagne gold. "emerald" is the success green, kept
+  // under its old name so existing code keeps working.
+  static const gold = Color(0xFFC9A66B);
+  static const goldLight = Color(0xFFE3CB9F);
+  static const goldDeep = Color(0xFFA2804A);
 
-  // Dark surfaces (graphite → charcoal)
-  static const graphite = Color(0xFF0E1116);
-  static const charcoal = Color(0xFF181C23);
-  static const charcoalRaised = Color(0xFF20252E);
-  static const charcoalBorder = Color(0xFF2A303A);
+  /// Gold for text and icons on light backgrounds.
+  static const goldInk = Color(0xFF8A6A38);
 
-  // Light surfaces (warm neutrals)
-  static const paper = Color(0xFFF7F5F1);
+  /// Text and icons drawn on gold.
+  static const onGold = Color(0xFF1C160D);
+
+  /// Metallic fill for the hero cards (light top-left to deep bottom-right).
+  static const goldGradient = [Color(0xFFE6D2A8), Color(0xFFCCAA72), Color(0xFFA9864F)];
+
+  static const emerald = Color(0xFF5DAE87);
+  static const emeraldDeep = Color(0xFF3F8C68);
+  static const emeraldSoft = Color(0xFFA5D6BD);
+
+  // Dark surfaces: warm near-black.
+  static const graphite = Color(0xFF0C0D0F);
+  static const charcoal = Color(0xFF15171A);
+  static const charcoalRaised = Color(0xFF1D2024);
+  static const charcoalBorder = Color(0xFF26292E);
+
+  // Light surfaces: warm paper.
+  static const paper = Color(0xFFF6F3EE);
   static const paperRaised = Color(0xFFFFFFFF);
-  static const paperSunken = Color(0xFFEDEAE4);
-  static const paperBorder = Color(0xFFDDD8CF);
+  static const paperSunken = Color(0xFFEDE8E0);
+  static const paperBorder = Color(0xFFE2DBD0);
 
   // Text
-  static const inkDark = Color(0xFF16181A);
-  static const inkMutedDark = Color(0xFF5E6369);
-  static const inkLight = Color(0xFFF2F2F0);
-  static const inkMutedLight = Color(0xFF9AA0A6);
+  static const inkDark = Color(0xFF17150F);
+  static const inkMutedDark = Color(0xFF6B675F);
+  static const inkLight = Color(0xFFEEEAE3);
+  static const inkMutedLight = Color(0xFF8F9094);
 
-  // Feedback
-  static const danger = Color(0xFFE5484D);
-  static const warning = Color(0xFFF5A524);
+  // Feedback (muted, so they sit well next to the gold)
+  static const success = emerald;
+  static const danger = Color(0xFFD7675C);
+  static const warning = Color(0xFFD9A35B);
+
+  /// Streak flame.
+  static const fire = Color(0xFFDE7B4A);
 }
 
 abstract final class KSpace {

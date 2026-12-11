@@ -19,11 +19,11 @@ class Bot {
   int get rating => level.approxRating;
 
   static final all = <Bot>[
-    Bot(EngineLevel.byId(1), 'wP', 'Just learning the moves. Often leaves pieces hanging.', const Color(0xFF6FBF73)),
-    Bot(EngineLevel.byId(2), 'wN', 'Knows the basics but misses simple tactics.', const Color(0xFF4C9BE8)),
-    Bot(EngineLevel.byId(3), 'wB', 'Plays sensible chess and takes free material.', const Color(0xFF8B6CF0)),
-    Bot(EngineLevel.byId(4), 'wR', 'Looks a few moves ahead and rarely blunders.', const Color(0xFFE0883A)),
-    Bot(EngineLevel.byId(5), 'wQ', 'Calculates deeper and never gives a piece away.', const Color(0xFFD9463E)),
+    Bot(EngineLevel.byId(1), 'wP', 'Just learning the moves. Often leaves pieces hanging.', const Color(0xFF7E9E86)),
+    Bot(EngineLevel.byId(2), 'wN', 'Knows the basics but misses simple tactics.', const Color(0xFF6F87A3)),
+    Bot(EngineLevel.byId(3), 'wB', 'Plays sensible chess and takes free material.', const Color(0xFF8A7CA6)),
+    Bot(EngineLevel.byId(4), 'wR', 'Looks a few moves ahead and rarely blunders.', const Color(0xFFB08A5B)),
+    Bot(EngineLevel.byId(5), 'wQ', 'Calculates deeper and never gives a piece away.', const Color(0xFF9E5A55)),
   ];
 
   static Bot byLevel(int id) => all.firstWhere((b) => b.level.id == id, orElse: () => all[2]);

@@ -23,10 +23,12 @@ class LearnScreen extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
+    final lessonsDone = content == null ? 0 : content.lessons.where((l) => progress.lessonsDone.contains(l.id)).length;
+
     return Scaffold(
       body: Stack(
         children: [
-          const HeroBackdrop(maxHeight: 320),
+          const HeroBackdrop(maxHeight: 300),
           SafeArea(
             bottom: false,
             child: Center(
@@ -40,13 +42,11 @@ class LearnScreen extends ConsumerWidget {
                         const Spacer(),
                         IconButton(
                           tooltip: 'Search',
-                          iconSize: 26,
                           icon: const Icon(Icons.search_rounded),
                           onPressed: content == null ? null : () => openLearnSearch(context, content),
                         ),
                         IconButton(
                           tooltip: 'Saved',
-                          iconSize: 26,
                           icon: const Icon(Icons.bookmark_border_rounded),
                           onPressed: () => context.push('/saved'),
                         ),
@@ -60,42 +60,12 @@ class LearnScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 40),
                     const _DailyBanner(),
-                    const SizedBox(height: 14),
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: _ToolTile(
-                              icon: Icons.bar_chart_rounded,
-                              color: KColors.emerald,
-                              title: 'Puzzles',
-                              subtitle: p.attempts == 0 ? 'Train your tactics' : 'Rating ${p.rating}',
-                              onTap: () => context.push('/puzzles/rated'),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _ToolTile(
-                              icon: Icons.bolt_rounded,
-                              color: kPuzzleColor,
-                              title: 'Puzzle Rush',
-                              subtitle: p.rushBest > 0 ? 'Best score ${p.rushBest}' : '3 minutes, 3 strikes',
-                              onTap: () => context.push('/puzzles/rush'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     SectionTitle(
-                      'Learn by Topic',
+                      'Topics',
                       action: TextButton(
                         onPressed: () => context.push('/lessons'),
                         style: TextButton.styleFrom(foregroundColor: scheme.onSurfaceVariant),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [Text('View All'), SizedBox(width: 4), Icon(Icons.arrow_forward, size: 18)],
-                        ),
+                        child: const Text('All lessons'),
                       ),
                     ),
                     SizedBox(
@@ -107,8 +77,59 @@ class LearnScreen extends ConsumerWidget {
                         itemBuilder: (context, i) => _TopicCard(topic: LearnTopic.values[i]),
                       ),
                     ),
-                    const SectionTitle('Learning Tools'),
-                    _ToolsGrid(content: content, progress: progress),
+                    const SectionTitle('Train'),
+                    _Group(
+                      rows: [
+                        _Row(
+                          icon: Icons.extension_rounded,
+                          title: 'Puzzles',
+                          subtitle: p.attempts == 0 ? 'Train your tactics' : 'Rating ${p.rating} · ${p.solved} solved',
+                          onTap: () => context.push('/puzzles/rated'),
+                        ),
+                        _Row(
+                          icon: Icons.bolt_rounded,
+                          title: 'Puzzle Rush',
+                          subtitle: p.rushBest > 0 ? 'Best score ${p.rushBest}' : '3 minutes, 3 strikes',
+                          onTap: () => context.push('/puzzles/rush'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _Group(
+                      rows: [
+                        _Row(
+                          icon: Icons.school_rounded,
+                          title: 'Interactive Lessons',
+                          subtitle: content == null
+                              ? 'Step-by-step with practice'
+                              : '$lessonsDone of ${content.lessons.length} completed',
+                          onTap: () => context.push('/lessons'),
+                        ),
+                        _Row(
+                          icon: Icons.menu_book_rounded,
+                          title: 'Opening Trainer',
+                          subtitle: content == null
+                              ? 'Master popular openings'
+                              : '${progress.openingReps.length} of ${content.openings.length} lines practised',
+                          onTap: () => context.push('/openings'),
+                        ),
+                        _Row(
+                          icon: Icons.flag_rounded,
+                          title: 'Endgame Trainer',
+                          subtitle: content == null
+                              ? 'Build winning techniques'
+                              : '${progress.endgamesSolved.length} of ${content.endgames.length} positions won',
+                          onTap: () => context.push('/endgames'),
+                        ),
+                        _Row(
+                          icon: Icons.auto_awesome_rounded,
+                          title: 'AI Coach',
+                          subtitle: 'Personal guidance',
+                          trailingText: 'Soon',
+                          onTap: () => showAiCoachSheet(context),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -132,7 +153,7 @@ class _DailyBanner extends ConsumerWidget {
     final streak = progress.currentDailyStreak(now);
     final daily = bank == null || bank.isEmpty ? null : bank.daily(now);
     final t = Theme.of(context).textTheme;
-    const ink = Color(0xFF1B1206);
+    const ink = KColors.onGold;
 
     final streakPill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -144,7 +165,7 @@ class _DailyBanner extends ConsumerWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.local_fire_department_rounded, color: Color(0xFFD9480F), size: 18),
+          const Icon(Icons.local_fire_department_rounded, color: KColors.fire, size: 18),
           const SizedBox(width: 4),
           Text('$streak-day streak', style: t.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w700)),
         ],
@@ -156,7 +177,7 @@ class _DailyBanner extends ConsumerWidget {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [KColors.goldLight, Color(0xFFE2B35C), KColors.goldDeep],
+        colors: KColors.goldGradient,
       ),
       shadow: KColors.gold.withValues(alpha: 0.3),
       child: Padding(
@@ -209,74 +230,6 @@ class _DailyBanner extends ConsumerWidget {
   }
 }
 
-class _ToolTile extends StatelessWidget {
-  const _ToolTile({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.badge,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final String? badge;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    return Tappable(
-      onTap: onTap,
-      color: scheme.surfaceContainer,
-      border: scheme.outline,
-      radius: 16,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                IconBox(icon: icon, color: color),
-                const Spacer(),
-                if (badge != null)
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(KRadius.pill),
-                        border: Border.all(color: accentGold(context)),
-                      ),
-                      child: OneLine(
-                        badge!,
-                        style: t.labelSmall?.copyWith(color: accentGold(context), fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  )
-                else
-                  Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
-              ],
-            ),
-            const SizedBox(height: 10),
-            OneLine(title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _TopicCard extends StatelessWidget {
   const _TopicCard({required this.topic});
@@ -316,64 +269,97 @@ class _TopicCard extends StatelessWidget {
   }
 }
 
-class _ToolsGrid extends StatelessWidget {
-  const _ToolsGrid({required this.content, required this.progress});
-  final LearnContent? content;
-  final LearnProgress progress;
+
+/// Rows grouped in one rounded panel with hairline dividers.
+class _Group extends StatelessWidget {
+  const _Group({required this.rows});
+  final List<Widget> rows;
 
   @override
   Widget build(BuildContext context) {
-    final c = content;
-    final lessonsDone = c == null ? 0 : c.lessons.where((l) => progress.lessonsDone.contains(l.id)).length;
-    final openingsDone = progress.openingReps.length;
-    final endgamesDone = progress.endgamesSolved.length;
-    final tiles = [
-      _ToolTile(
-        icon: Icons.school_rounded,
-        color: kLessonColor,
-        title: 'Interactive Lessons',
-        subtitle: c == null ? 'Step-by-step with practice' : '$lessonsDone of ${c.lessons.length} completed',
-        onTap: () => context.push('/lessons'),
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(kCardRadius),
+        border: Border.all(color: scheme.outline),
       ),
-      _ToolTile(
-        icon: Icons.menu_book_rounded,
-        color: kOpeningColor,
-        title: 'Opening Trainer',
-        subtitle: c == null ? 'Master popular openings' : '$openingsDone of ${c.openings.length} lines practised',
-        onTap: () => context.push('/openings'),
-      ),
-      _ToolTile(
-        icon: Icons.flag_rounded,
-        color: kEndgameColor,
-        title: 'Endgame Trainer',
-        subtitle: c == null ? 'Build winning techniques' : '$endgamesDone of ${c.endgames.length} positions won',
-        onTap: () => context.push('/endgames'),
-      ),
-      _ToolTile(
-        icon: Icons.auto_awesome_rounded,
-        color: KColors.gold,
-        title: 'AI Coach',
-        subtitle: 'Get personalized guidance',
-        badge: 'Coming soon',
-        onTap: () => showAiCoachSheet(context),
-      ),
-    ];
-    return Column(
-      children: [
-        for (var r = 0; r < 2; r++) ...[
-          if (r > 0) const SizedBox(height: 12),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tiles[r * 2]),
-                const SizedBox(width: 12),
-                Expanded(child: tiles[r * 2 + 1]),
-              ],
-            ),
-          ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) Divider(height: 1, indent: 68, color: scheme.outline),
+            rows[i],
+          ],
         ],
-      ],
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.trailingText,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final String? trailingText;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final accent = accentGold(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: accent, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 1),
+                    Text(
+                      subtitle,
+                      style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              if (trailingText != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Text(trailingText!, style: t.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w700)),
+                ),
+              Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
