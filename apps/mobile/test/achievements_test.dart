@@ -25,7 +25,7 @@ void main() {
     expect(i.wins, 2);
     expect(i.checkmateWins, 1);
     expect(i.bestWinLevel, 4);
-    expect(value('first_win', i), 1);
+    expect(value('first_win', i), 2); // counts wins; earned once >= 1
     expect(value('beat_advanced', i), 1);
     expect(value('puzzles_10', i), 12);
     expect(value('rush_15', i), 9);
