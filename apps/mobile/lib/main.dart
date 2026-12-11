@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
@@ -16,6 +17,17 @@ Future<void> main() async {
       child: const KingsideApp(),
     ),
   );
+  _precachePieces();
+}
+
+/// Parse the piece SVGs once up front so the first board doesn't stutter.
+void _precachePieces() {
+  for (final side in const ['w', 'b']) {
+    for (final kind in const ['P', 'N', 'B', 'R', 'Q', 'K']) {
+      final loader = SvgAssetLoader('assets/pieces/cburnett/$side$kind.svg');
+      svg.cache.putIfAbsent(loader.cacheKey(null), () => loader.loadBytes(null));
+    }
+  }
 }
 
 /// Credits for bundled third-party artwork, shown on the Licences page.

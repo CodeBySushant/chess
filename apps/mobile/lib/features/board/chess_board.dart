@@ -26,6 +26,7 @@ class ChessBoard extends StatefulWidget {
     this.showLegalHints = true,
     this.arrow,
     this.arrowColor = const Color(0xCC10B981),
+    this.premove,
     this.pieceSet = 'cburnett',
   });
 
@@ -44,6 +45,9 @@ class ChessBoard extends StatefulWidget {
   /// Optional arrow (e.g. the engine's suggested move in review).
   final ChessMove? arrow;
   final Color arrowColor;
+
+  /// Queued premove, highlighted until it's played or cancelled.
+  final ChessMove? premove;
   final String pieceSet;
 
   /// Whether a piece of this side may be dragged/selected now.
@@ -84,10 +88,60 @@ class _ChessBoardState extends State<ChessBoard> {
     return Offset(col * sq, row * sq);
   }
 
+  /// New square -> previous square, for pieces that moved in the last update.
+  Map<String, String> _slides = const {};
+  int _slideSeq = 0;
+
   @override
   void didUpdateWidget(covariant ChessBoard old) {
     super.didUpdateWidget(old);
-    if (old.lastMove != widget.lastMove && widget.lastMove?.to != _droppedOn) _droppedOn = null;
+    if (!identical(old.pieces, widget.pieces)) {
+      // Null means the position didn't change (e.g. a rebuild for selection): keep any slide running.
+      final slides = _diff(old.pieces, widget.pieces, widget.lastMove);
+      if (slides != null) {
+        _slides = slides..remove(_droppedOn);
+        _slideSeq++;
+        _droppedOn = null;
+      }
+    }
+  }
+
+  /// Pairs squares a piece left with squares a piece of the same kind arrived on, so any move
+  /// (castling rook, take-back, stepping through a replay) animates, not only the last move.
+  static Map<String, String>? _diff(Map<String, BoardPiece> before, Map<String, BoardPiece> after, ChessMove? last) {
+    final vacated = <String>[
+      for (final e in before.entries)
+        if (after[e.key]?.code != e.value.code) e.key,
+    ];
+    final arrived = <String>[
+      for (final e in after.entries)
+        if (before[e.key]?.code != e.value.code) e.key,
+    ];
+    if (vacated.isEmpty && arrived.isEmpty) return null;
+    if (arrived.length > 4) return <String, String>{}; // a whole new position (reset/load): just redraw
+
+    int dist(String a, String b) =>
+        (a.codeUnitAt(0) - b.codeUnitAt(0)).abs() + (a.codeUnitAt(1) - b.codeUnitAt(1)).abs();
+
+    final out = <String, String>{};
+    final used = <String>{};
+    for (final to in arrived) {
+      final code = after[to]!.code;
+      String? best;
+      for (final from in vacated) {
+        if (used.contains(from) || before[from]!.code != code) continue;
+        if (best == null || dist(from, to) < dist(best, to)) best = from;
+      }
+      // Promotion: the new piece came from the pawn's square.
+      if (best == null && last != null && last.to == to && vacated.contains(last.from) && !used.contains(last.from)) {
+        best = last.from;
+      }
+      if (best != null) {
+        used.add(best);
+        out[to] = best;
+      }
+    }
+    return out;
   }
 
   void _handleTap(String square) {
@@ -155,6 +209,7 @@ class _ChessBoardState extends State<ChessBoard> {
                         selected: widget.selected,
                         lastMove: widget.lastMove,
                         checkSquare: widget.checkSquare,
+                        premove: widget.premove,
                         hover: _dragPos == null ? null : _squareAt(_dragPos!, sq),
                         showCoordinates: widget.showCoordinates,
                         coordStyle: Theme.of(context).textTheme.labelSmall ?? const TextStyle(),
@@ -223,20 +278,20 @@ class _ChessBoardState extends State<ChessBoard> {
 
   Widget _positionedPiece(String square, BoardPiece piece, double sq) {
     final target = _originOf(square, sq);
-    final lm = widget.lastMove;
+    final from = _slides[square];
     final child = _PieceImage(piece, widget.pieceSet);
 
-    if (lm == null || lm.to != square || _droppedOn == square) {
+    if (from == null) {
       return Positioned(left: target.dx, top: target.dy, width: sq, height: sq, child: child);
     }
-    final start = _originOf(lm.from, sq) - target;
+    final start = _originOf(from, sq) - target;
     return Positioned(
       left: target.dx,
       top: target.dy,
       width: sq,
       height: sq,
       child: TweenAnimationBuilder<Offset>(
-        key: ValueKey('anim-${lm.uci}-$square'),
+        key: ValueKey('slide-$_slideSeq-$square'),
         tween: Tween(begin: start, end: Offset.zero),
         duration: KMotion.medium,
         curve: KMotion.curve,
@@ -302,6 +357,7 @@ class _BoardPainter extends CustomPainter {
     required this.selected,
     required this.lastMove,
     required this.checkSquare,
+    required this.premove,
     required this.hover,
     required this.showCoordinates,
     required this.coordStyle,
@@ -312,6 +368,7 @@ class _BoardPainter extends CustomPainter {
   final String? selected;
   final ChessMove? lastMove;
   final String? checkSquare;
+  final ChessMove? premove;
   final String? hover;
   final bool showCoordinates;
   final TextStyle coordStyle;
@@ -342,6 +399,11 @@ class _BoardPainter extends CustomPainter {
       paint.color = theme.lastMove;
       canvas.drawRect(rectOf(lastMove!.from), paint);
       canvas.drawRect(rectOf(lastMove!.to), paint);
+    }
+    if (premove != null) {
+      paint.color = const Color(0x803B82F6); // blue: queued, not yet played
+      canvas.drawRect(rectOf(premove!.from), paint);
+      canvas.drawRect(rectOf(premove!.to), paint);
     }
     if (selected != null) {
       paint.color = theme.selected;
@@ -407,6 +469,7 @@ class _BoardPainter extends CustomPainter {
       o.selected != selected ||
       o.lastMove != lastMove ||
       o.checkSquare != checkSquare ||
+      o.premove != premove ||
       o.hover != hover ||
       o.showCoordinates != showCoordinates;
 }

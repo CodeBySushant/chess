@@ -168,5 +168,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(ended, PuzzleEnd.clean);
     expect(find.text('Solved!'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300)); // let the success cue timer fire
   });
 }

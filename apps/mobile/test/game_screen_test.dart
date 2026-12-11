@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kingside/chess/chess_position.dart';
 import 'package:kingside/features/board/chess_board.dart';
@@ -81,4 +82,38 @@ void main() {
   });
 
   test('Side helper sanity', () => expect(Side.white.opposite, Side.black));
+
+  testWidgets('rebuilding the screen keeps the game (regression)', (tester) async {
+    usePhoneSize(tester);
+    final semantics = tester.ensureSemantics();
+    late StateSetter rebuild;
+    var tick = 0;
+    await tester.pumpWidget(
+      await testApp(
+        StatefulBuilder(
+          builder: (context, setState) {
+            rebuild = setState;
+            // A fresh (non-const) config each rebuild, like a route rebuilding its page.
+            return GameScreen(
+              key: const ValueKey('game'),
+              config: GameConfig(mode: GameMode.passAndPlay, level: 3 + tick * 0),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tapAt(squareCenter(tester, 'e2'));
+    await tester.pump();
+    await tester.tapAt(squareCenter(tester, 'e4'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('e4, white pawn'), findsOneWidget);
+
+    rebuild(() => tick++);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('e4, white pawn'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
 }

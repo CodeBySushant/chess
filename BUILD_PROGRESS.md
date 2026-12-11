@@ -1,6 +1,6 @@
 # BUILD_PROGRESS
 
-_Last updated: 2026-12-12 (session 5)_
+_Last updated: 2026-12-12 (session 6)_
 
 ## Direction
 The user decided to **build offline features first and do the backend last** (session 2). The backend code from session 1 stays in place, unused.
@@ -9,7 +9,8 @@ The user decided to **build offline features first and do the backend last** (se
 Offline track. S01/S04/S05 core **verified on the user's phone (Samsung SM A266B)**: analyze clean, 19/19 tests after fix2.
 Session 3 (clocks, sounds, settings, resume) verified: 31/31 tests, running on device, pushed to GitHub.
 Session 4 (tabs, history, stats, review) verified: 46/46 tests, on device, pushed.
-Session 5 added puzzles: daily, rated, Puzzle Rush (**not yet compiled**).
+Session 5 (puzzles) verified: 58/58 tests, on device, pushed with 2,641 puzzles.
+Session 6 polish: new wooden sound set, smoother board animation, premoves, SVG precache, app icon and splash (**not yet compiled**).
 
 ## Completed
 - none fully.
@@ -42,5 +43,4 @@ Session 5 added puzzles: daily, rated, Puzzle Rush (**not yet compiled**).
 
 ## Resume here
 1. Get the user's `flutter analyze` / `flutter test` output for session 3 and fix any errors.
-2. User runs `tools/puzzles` build to replace the 16-puzzle seed set.
-3. Next offline candidates: opening/endgame trainers, premoves, original piece art, app icon and splash; or start the backend (Section 02 auth).
+2. Remaining polish: opening and endgame trainers, original piece art. Then the backend (Section 02 auth) or Play Store prep.

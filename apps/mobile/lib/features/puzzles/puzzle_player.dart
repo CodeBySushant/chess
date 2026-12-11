@@ -90,8 +90,11 @@ class _PuzzlePlayerState extends ConsumerState<PuzzlePlayer> {
   void _sound(PlayedMove m) {
     final s = ref.read(settingsProvider);
     if (!s.sound) return;
-    final sound = _session.position.inCheck ? GameSound.check : (m.isCapture ? GameSound.capture : GameSound.move);
-    unawaited(ref.read(soundServiceProvider).play(sound));
+    unawaited(ref.read(soundServiceProvider).play(soundForMove(m, givesCheck: _session.position.inCheck)));
+  }
+
+  void _cue(GameSound s) {
+    if (ref.read(settingsProvider).sound) unawaited(ref.read(soundServiceProvider).play(s));
   }
 
   void _haptic({bool heavy = false}) {
@@ -141,6 +144,7 @@ class _PuzzlePlayerState extends ConsumerState<PuzzlePlayer> {
     switch (verdict) {
       case Verdict.wrong:
         _haptic(heavy: true);
+        _cue(GameSound.wrong);
         if (!_mistakeReported) {
           _mistakeReported = true;
           widget.onFirstMistake?.call();
@@ -164,6 +168,7 @@ class _PuzzlePlayerState extends ConsumerState<PuzzlePlayer> {
         _lastMove = move;
         _haptic();
         _soundForLast();
+        _after(const Duration(milliseconds: 180), () => _cue(GameSound.correct));
         _finish();
     }
   }

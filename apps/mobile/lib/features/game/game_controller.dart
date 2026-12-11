@@ -41,6 +41,7 @@ class GameState {
     this.result,
     this.engineThinking = false,
     this.flipped = false,
+    this.premove,
   });
 
   final String fen;
@@ -57,6 +58,9 @@ class GameState {
   final bool engineThinking;
   final bool flipped;
 
+  /// A move queued while the computer is thinking; played as soon as it's legal.
+  final ChessMove? premove;
+
   bool get isOver => result != null;
 
   GameState copyWith({
@@ -66,6 +70,8 @@ class GameState {
     bool? engineThinking,
     bool? flipped,
     GameResult? result,
+    ChessMove? premove,
+    bool clearPremove = false,
   }) =>
       GameState(
         fen: fen,
@@ -79,6 +85,7 @@ class GameState {
         result: result ?? this.result,
         engineThinking: engineThinking ?? this.engineThinking,
         flipped: flipped ?? this.flipped,
+        premove: clearPremove ? null : (premove ?? this.premove),
       );
 }
 
@@ -114,8 +121,8 @@ class GameController extends AutoDisposeNotifier<GameState> {
   Timer? _ticker;
   final Set<Side> _lowTimeWarned = {};
 
-  /// Null when the game is untimed.
-  final ValueNotifier<ClockState?> clock = ValueNotifier(null);
+  /// Null when the game is untimed. Recreated on every build so a rebuild can't touch a disposed one.
+  late ValueNotifier<ClockState?> clock;
 
   /// History id of the game once it has finished (for "Review").
   String? lastRecordId;
@@ -125,10 +132,13 @@ class GameController extends AutoDisposeNotifier<GameState> {
     final launch = ref.watch(gameLaunchProvider);
     _config = launch.config;
     _pos = ChessPosition();
+    final clockNotifier = ValueNotifier<ClockState?>(null);
+    clock = clockNotifier;
     ref.onDispose(() {
       _generation++;
       _ticker?.cancel();
-      clock.dispose();
+      _ticker = null;
+      clockNotifier.dispose();
     });
 
     final saved = launch.resume;
@@ -142,6 +152,7 @@ class GameController extends AutoDisposeNotifier<GameState> {
     final defaultFlip = _config.mode == GameMode.vsComputer && _config.playerSide == Side.black;
     final s = _snapshot(flipped: saved?.flipped ?? defaultFlip);
     scheduleMicrotask(() {
+      if (saved == null) _sound(GameSound.gameStart);
       if (_pos.played.isNotEmpty && !_pos.isGameOver) _startClock(_pos.turn);
       if (_engineToMove) _runEngine();
     });
@@ -158,12 +169,21 @@ class GameController extends AutoDisposeNotifier<GameState> {
 
   bool get _humanCanMove => !state.isOver && !state.engineThinking && !_engineToMove;
 
-  /// Whether [side]'s pieces may be picked up right now.
-  bool canMoveSide(Side side) => _humanCanMove && side == _pos.turn;
+  /// Premoves: against the computer, while it's the computer's turn.
+  bool get _premoveMode =>
+      _config.mode == GameMode.vsComputer && !state.isOver && _pos.turn != _config.playerSide;
+
+  /// Whether [side]'s pieces may be picked up right now (to move or to premove).
+  bool canMoveSide(Side side) =>
+      (_humanCanMove && side == _pos.turn) || (_premoveMode && side == _config.playerSide);
 
   // --- Input --------------------------------------------------------------
 
   void tapSquare(String square) {
+    if (_premoveMode) {
+      _tapPremove(square);
+      return;
+    }
     if (!_humanCanMove) return;
     final sel = state.selected;
     if (sel != null && state.targets.contains(square)) return; // the board calls playMove
@@ -182,10 +202,27 @@ class GameController extends AutoDisposeNotifier<GameState> {
     }
   }
 
-  bool needsPromotion(String from, String to) => _pos.isPromotion(from, to);
+  void _tapPremove(String square) {
+    final piece = _pos.pieceAt(square);
+    if (piece != null && piece.side == _config.playerSide && state.selected != square) {
+      state = state.copyWith(selected: square, targets: ChessPosition.reachable(piece, square), clearPremove: true);
+    } else {
+      state = state.copyWith(clearSelection: true, clearPremove: true);
+    }
+  }
+
+  /// Promotion picker only for real moves; premoves auto-queen.
+  bool needsPromotion(String from, String to) => !_premoveMode && _pos.isPromotion(from, to);
 
   /// Human move. Returns false if illegal.
   bool playMove(String from, String to, {String? promotion}) {
+    if (_premoveMode) {
+      final p = _pos.pieceAt(from);
+      final lastRank = _config.playerSide == Side.white ? '8' : '1';
+      final promo = p?.kind == PieceKind.pawn && to[1] == lastRank ? 'q' : null;
+      state = state.copyWith(clearSelection: true, premove: ChessMove(from, to, promo));
+      return true;
+    }
     if (!_humanCanMove) return false;
     final mover = _pos.turn;
     final played = _pos.play(ChessMove(from, to, promotion));
@@ -209,6 +246,7 @@ class GameController extends AutoDisposeNotifier<GameState> {
     _resetClocks();
     state = _snapshot(flipped: state.flipped);
     ref.read(savedGameProvider.notifier).clear();
+    _sound(GameSound.gameStart);
     if (_engineToMove) unawaited(_runEngine());
   }
 
@@ -326,7 +364,19 @@ class GameController extends AutoDisposeNotifier<GameState> {
       state = state.copyWith(engineThinking: false);
       return;
     }
+    final queued = state.premove; // _afterMove rebuilds state, so grab it first
     _afterMove(played, engineSide);
+    _playPremove(queued);
+  }
+
+  void _playPremove(ChessMove? pm) {
+    if (pm == null) return;
+    if (state.isOver || !_humanCanMove) return;
+    final mover = _pos.turn;
+    final played = _pos.play(pm);
+    if (played == null) return; // no longer legal: silently dropped
+    _afterMove(played, mover);
+    if (_engineToMove) unawaited(_runEngine());
   }
 
   // --- Clock --------------------------------------------------------------
@@ -426,7 +476,7 @@ class GameController extends AutoDisposeNotifier<GameState> {
       _onGameOver();
     } else {
       _startClock(_pos.turn);
-      _sound(next.checkSquare != null ? GameSound.check : (played.isCapture ? GameSound.capture : GameSound.move));
+      _sound(soundForMove(played, givesCheck: next.checkSquare != null));
       persist();
     }
     if (_settings.haptics) HapticFeedback.selectionClick();

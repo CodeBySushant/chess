@@ -148,6 +148,61 @@ class ChessPosition {
     return _c.pgn();
   }
 
+  /// Squares [piece] on [square] could reach on an empty board (premove targets).
+  /// Legality is checked only when the premove is played.
+  static Set<String> reachable(BoardPiece piece, String square) {
+    const files = 'abcdefgh';
+    final f = files.indexOf(square[0]);
+    final r = int.parse(square[1]) - 1;
+    final out = <String>{};
+    void add(int ff, int rr) {
+      if (ff >= 0 && ff < 8 && rr >= 0 && rr < 8 && !(ff == f && rr == r)) out.add('${files[ff]}${rr + 1}');
+    }
+
+    void ray(int df, int dr) {
+      for (var i = 1; i < 8; i++) {
+        add(f + df * i, r + dr * i);
+      }
+    }
+
+    switch (piece.kind) {
+      case PieceKind.pawn:
+        final dir = piece.side == Side.white ? 1 : -1;
+        add(f, r + dir);
+        if ((piece.side == Side.white && r == 1) || (piece.side == Side.black && r == 6)) add(f, r + 2 * dir);
+        add(f - 1, r + dir);
+        add(f + 1, r + dir);
+      case PieceKind.knight:
+        for (final (df, dr) in const [(1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2)]) {
+          add(f + df, r + dr);
+        }
+      case PieceKind.bishop:
+        for (final (df, dr) in const [(1, 1), (1, -1), (-1, 1), (-1, -1)]) {
+          ray(df, dr);
+        }
+      case PieceKind.rook:
+        for (final (df, dr) in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+          ray(df, dr);
+        }
+      case PieceKind.queen:
+        for (final (df, dr) in const [(1, 1), (1, -1), (-1, 1), (-1, -1), (1, 0), (-1, 0), (0, 1), (0, -1)]) {
+          ray(df, dr);
+        }
+      case PieceKind.king:
+        for (var df = -1; df <= 1; df++) {
+          for (var dr = -1; dr <= 1; dr++) {
+            add(f + df, r + dr);
+          }
+        }
+        final home = piece.side == Side.white ? 0 : 7;
+        if (f == 4 && r == home) {
+          add(6, home);
+          add(2, home);
+        }
+    }
+    return out;
+  }
+
   static final List<String> allSquares = [
     for (var rank = 8; rank >= 1; rank--)
       for (final file in const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) '$file$rank',

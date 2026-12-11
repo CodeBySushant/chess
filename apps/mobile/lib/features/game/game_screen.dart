@@ -11,14 +11,24 @@ import '../settings/settings_controller.dart';
 import 'game_controller.dart';
 
 /// Hosts one game. The launch is injected into a nested scope so each game gets its own controller.
-class GameScreen extends StatelessWidget {
+///
+/// Stateful on purpose: the [GameLaunch] must be the same object across rebuilds. A new
+/// instance would count as a changed override and make Riverpod rebuild (reset) the game.
+class GameScreen extends StatefulWidget {
   const GameScreen({super.key, required this.config, this.resume});
   final GameConfig config;
   final SavedGame? resume;
 
   @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
+  late final GameLaunch _launch = GameLaunch(widget.config, resume: widget.resume);
+
+  @override
   Widget build(BuildContext context) => ProviderScope(
-        overrides: [gameLaunchProvider.overrideWithValue(GameLaunch(config, resume: resume))],
+        overrides: [gameLaunchProvider.overrideWithValue(_launch)],
         child: const _GameView(),
       );
 }
@@ -186,6 +196,7 @@ class _GameViewState extends ConsumerState<_GameView> {
                     targets: s.targets,
                     lastMove: s.lastMove,
                     checkSquare: s.checkSquare,
+                    premove: s.premove,
                     canPickUp: ctrl.canMoveSide,
                     onTapSquare: ctrl.tapSquare,
                     onMove: _onMove,
