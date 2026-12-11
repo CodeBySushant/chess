@@ -51,10 +51,6 @@ class HomeScreen extends ConsumerWidget {
                       style: t.titleMedium?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w400),
                     ),
                     const SizedBox(height: 40),
-                    if (saved != null) ...[
-                      _ContinueBanner(saved: saved),
-                      const SizedBox(height: KSpace.md),
-                    ],
                     _PlayCards(hasSaved: saved != null),
                     const SizedBox(height: KSpace.lg),
                     const _DailyPuzzleStreakCard(),
@@ -131,40 +127,6 @@ class _Header extends StatelessWidget {
           icon: const Icon(Icons.notifications_none_rounded),
         ),
       ],
-    );
-  }
-}
-
-class _ContinueBanner extends StatelessWidget {
-  const _ContinueBanner({required this.saved});
-  final SavedGame saved;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final c = saved.config;
-    final who = c.mode == GameMode.passAndPlay ? 'Pass & Play' : 'vs ${EngineLevel.byId(c.level).name}';
-    return Tappable(
-      onTap: () => context.push('/game', extra: GameRouteArgs(c, resume: saved)),
-      color: accentGold(context).withValues(alpha: 0.08),
-      border: accentGold(context).withValues(alpha: 0.45),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Icon(Icons.history_toggle_off, color: accentGold(context)),
-            const SizedBox(width: KSpace.md),
-            Expanded(
-              child: Text(
-                'Continue your game · $who · move ${(saved.moves.length + 1) ~/ 2}',
-                style: t.titleSmall,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Icon(Icons.chevron_right, color: accentGold(context)),
-          ],
-        ),
-      ),
     );
   }
 }

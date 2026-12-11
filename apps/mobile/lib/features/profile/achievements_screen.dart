@@ -18,7 +18,9 @@ class AchievementsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Achievements')),
-      body: Center(
+      body: SafeArea(
+        top: false,
+        child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
@@ -87,6 +89,7 @@ class AchievementsScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -114,3 +114,9 @@ under-promotion, checkmate, stalemate, insufficient material, threefold, 50-move
 - Online-only items in the mockup (Rapid/Blitz/Classical ratings, global rank, Premium, @username) are replaced with real offline numbers until the backend exists.
 - New achievements (11), computed from local games and puzzles; /achievements screen with progress bars.
 - Shared UI kit (core/widgets/ui_kit.dart) used by Home and Profile.
+
+## Session 9: Fixes after device test
+- Crash: the name dialog disposed its TextEditingController while closing, which corrupted the tree (later "Duplicate GlobalKeys" on theme change). Dialog now owns its controller. Regression test: rename + theme switching.
+- Pushed screens (History, Settings, Achievements, Diagnostics) now respect the phone's bottom navigation buttons.
+- Home no longer shows "Continue game" (it stays on Play).
+- Medal-style trophies tried and postponed; shields kept for now.

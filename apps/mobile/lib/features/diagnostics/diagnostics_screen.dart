@@ -14,7 +14,9 @@ class DiagnosticsScreen extends ConsumerWidget {
     final health = ref.watch(backendHealthProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Kingside · Diagnostics')),
-      body: Padding(
+      body: SafeArea(
+        top: false,
+        child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,6 +41,7 @@ class DiagnosticsScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

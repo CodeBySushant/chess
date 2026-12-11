@@ -19,7 +19,9 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: Center(
+      body: SafeArea(
+        top: false,
+        child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: ListView(
@@ -105,6 +107,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
