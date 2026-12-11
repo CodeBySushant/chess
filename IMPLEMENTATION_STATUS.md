@@ -31,9 +31,32 @@ Statuses: Not Started · In Progress · Implemented · Tested · Blocked
 | Insufficient material | Tested | |
 | FEN / PGN / replay | Tested | |
 | Draw agreement / timeout | Not Started | S06 (needs game session + clocks) |
-| Interactive board, drag & drop, highlights | Not Started | Flutter |
-| Clocks, notation UI, move history UI | Not Started | Flutter |
-| Client-side rules lib (Dart) | Not Started | for offline play / premoves |
+| Client rules adapter (package:chess) | Implemented | tests written, not run |
+| Interactive board, tap + drag, legal hints | Implemented | not compiled yet |
+| Last-move / check highlight, coordinates, animation | Implemented | |
+| Promotion picker | Implemented | |
+| Move list (SAN), PGN copy | Implemented | |
+| Chess clocks | Not Started | |
+| Premoves | Not Started | |
 
-## S01–S03, S05–S13
-All features: **Not Started**.
+## S01 Design system
+| Feature | Status | Notes |
+|---|---|---|
+| Colour/spacing/radius/motion tokens | Implemented | |
+| Light + dark themes | Implemented | follows system setting |
+| Board themes (Emerald, Walnut, Slate) | Implemented | picker not built |
+| Themed buttons, cards, dialogs, sheets, inputs | Implemented | via ThemeData |
+| Component showcase | Not Started | |
+
+## S05 Computer chess
+| Feature | Status | Notes |
+|---|---|---|
+| Built-in engine, 5 levels | Implemented | tests written, not run |
+| Non-blocking (isolate) | Implemented | |
+| vs Computer, choose side | Implemented | |
+| Pass & Play | Implemented | |
+| Take back / resign / rematch / result | Implemented | |
+| Stockfish on device | Blocked | GPL decision needed |
+
+## S02, S03, S06–S13
+All features: **Not Started** (backend-dependent work deferred).

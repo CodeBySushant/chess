@@ -42,6 +42,13 @@ repetition and the 75-move rule end the game. Both are tested.
 - Dependencies are added only in the section that first uses them (Freezed, Socket.IO, Firebase, Drift…).
 - Android platform folders are generated with `flutter create --platforms=android .` (see CI).
 
+### Offline play (mobile)
+
+- `lib/chess/chess_position.dart` is the single adapter over `package:chess`. Nothing else imports that package, except the engine, which needs raw move objects for speed.
+- `lib/chess/engine/search.dart` is the built-in engine: iterative-deepening negamax with alpha-beta, MVV-LVA ordering, optional quiescence, and simplified PST evaluation. It runs through `Isolate.run`, so the UI never blocks. Levels (in `engine_level.dart`) control depth, root noise, blunder rate and a time limit.
+- `features/game/game_controller.dart` is a Riverpod `AutoDisposeNotifier`. Each game screen injects its `GameConfig` through a nested `ProviderScope`. A generation counter drops stale engine replies after a take-back, restart or leaving the screen.
+- `features/board/chess_board.dart` handles input and rendering only, with no rules: CustomPaint squares, SVG pieces, tap and drag gestures, one semantics node per square.
+
 ## Running locally
 
 ```bash

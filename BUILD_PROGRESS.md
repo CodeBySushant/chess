@@ -1,37 +1,39 @@
 # BUILD_PROGRESS
 
-_Last updated: 2026-12-12 (session 1)_
+_Last updated: 2026-12-12 (session 3)_
+
+## Direction
+The user decided to **build offline features first and do the backend last** (session 2). The backend code from session 1 stays in place, unused.
 
 ## Current section
-**SECTION 00**: backend done and verified; mobile half **Blocked** (Flutter toolchain unavailable).
-**SECTION 04**: backend rules engine done and tested; Flutter board not started.
+Offline track. S01/S04/S05 core **verified on the user's phone (Samsung SM A266B)**: analyze clean, 19/19 tests after fix2.
+Session 3 added clocks, sounds, settings and resume (**not yet compiled**).
 
 ## Completed
-- none fully. S00 stays open until the Flutter app builds.
+- none fully.
 
 ## In progress
 | Section | Done | Remaining |
 |---|---|---|
-| 00 Foundation | Monorepo, NestJS app, env validation, Postgres + migrations, Redis, health checks, logging, Dockerfile, compose, Nginx, CI, architecture doc, Flutter scaffold (Riverpod, GoRouter, Dio, diagnostics screen) | `flutter pub get` / analyze / test / build; `docker compose up` run |
-| 04 Chess rules | Server `ChessGame` (legality, special moves, all draw rules, PGN, replay) with 19 tests | Flutter board, clocks, notation UI |
+| 00 Foundation | API foundation (tested), Flutter scaffold | First `flutter analyze/test/build` on the user's machine |
+| 01 Design system | Tokens, light/dark themes, 3 board themes, themed Material components | Component showcase, more shared widgets |
+| 04 Board & rules | Server engine (tested); Flutter adapter, board widget, promotion, move list, PGN; **clocks with increment, flag/timeout, low-time warning** | Premoves |
+| 05 Computer chess | Engine (5 levels, isolate, clock-aware time budget), vs computer + pass & play, take back (untimed only), resign, rematch, **save/resume unfinished game** | Stockfish decision |
+| 12 Settings (offline part) | Theme mode, board theme, coordinates, legal hints, sound, vibration (persisted); licences page with piece credit | Profile/privacy/account (backend) |
 
 ## Pending
-01, 02, 03, 05, 06, 07, 08, 09, 10, 11, 12, 13
+02, 03, 06–13 (backend-dependent work is deferred to the end).
 
 ## Known issues / blockers
-1. **Flutter blocked**: the build sandbox could not reach `pub.dev` or `storage.googleapis.com`, so no Flutter SDK or pub packages. The Dart code is written but **has never been compiled**. Unblock by allowing those hosts, or by running on a machine with Flutter.
-2. **Docker not run**: there was no Docker daemon in the sandbox. The compose file, Dockerfile and Nginx config are written but have not been executed.
+1. **Flutter not compiled in the sandbox**, because pub.dev and the Flutter SDK can't be reached from it. Code is hand-reviewed only. The user runs analyze/test/build locally and reports the errors.
+2. **Docker not run in the sandbox.**
+3. **Stockfish license decision (product owner).** Stockfish is GPL-3.0, so embedding it in the app makes the app's distributed code GPL. The options: (a) embed it and open-source the app, (b) run Stockfish only on the server (analysis, Section 09), (c) keep the built-in engine for offline play. (c) is what's in place now.
+4. Piece art is cburnett (CC BY-SA 3.0) and needs an in-app credit. Original pieces are still to be designed.
 
-## Test results (session 1)
-- API unit: 19/19 pass (`npm test`)
-- API e2e: 3/3 pass against real Postgres 16 + Redis 7 (`npm run test:e2e`)
-- Prettier, ESLint, `tsc --noEmit`, `nest build`: pass
-- Manual: built server booted, `/api/v1/health/ready` returned database up and redis up, migration recorded
-
-## Build results
-- API: `nest build` OK; `node dist/main.js` boots
-- Mobile: not built (blocked)
+## Test results
+- API: 19 unit + 3 e2e pass (session 1).
+- Mobile: tests written (`chess_position_test`, `engine_test`, `game_screen_test`, `backend_health_test`); **not yet run**.
 
 ## Resume here
-1. If Flutter is available: in `apps/mobile`, run `flutter create --org com.kingside --project-name kingside --platforms=android .`, then `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build apk --debug`. Fix any errors, then close S00.
-2. Start **S01 Design System** (Flutter). If Flutter is still blocked, continue backend-independent work: **S02 auth API** (users migration, JWT access/refresh, Google ID-token verification, guest accounts).
+1. Get the user's `flutter analyze` / `flutter test` output for session 3 and fix any errors.
+2. Next offline candidates: game history list (finished games stored locally), local game review with the built-in engine, puzzles from a bundled set, five-tab navigation shell.
