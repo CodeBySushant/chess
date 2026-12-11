@@ -1,0 +1,9 @@
+{
+  "name": "@kingside/learn-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Validates the Learn content (lessons, openings, endgame drills) and writes the app asset",
+  "scripts": { "build": "node build_learn.mjs" },
+  "dependencies": { "chess.js": "^1.4.0" }
+}

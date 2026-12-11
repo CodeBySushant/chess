@@ -7,12 +7,16 @@ import 'puzzle.dart';
 import 'puzzle_player.dart';
 import 'puzzle_progress.dart';
 
-enum PuzzleMode { daily, rated }
+enum PuzzleMode { daily, rated, themed }
 
-/// Daily puzzle or rated puzzle training.
+/// Daily puzzle, rated training, or rated training on one theme.
 class PuzzleScreen extends ConsumerStatefulWidget {
-  const PuzzleScreen({super.key, required this.mode});
+  const PuzzleScreen({super.key, required this.mode, this.theme, this.title});
   final PuzzleMode mode;
+
+  /// Lichess theme for [PuzzleMode.themed].
+  final String? theme;
+  final String? title;
 
   @override
   ConsumerState<PuzzleScreen> createState() => _PuzzleScreenState();
@@ -36,7 +40,7 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
       _puzzle = bank.daily(_today);
       _practiceOnly = progress.dailyDoneOn(_today);
     } else {
-      _puzzle = bank.next(rating: progress.rating, seen: progress.seen);
+      _puzzle = bank.next(rating: progress.rating, seen: progress.seen, theme: widget.theme);
       _practiceOnly = false;
     }
     _recorded = false;
@@ -75,7 +79,7 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.mode == PuzzleMode.daily ? 'Daily puzzle' : 'Puzzles'),
+        title: Text(widget.title ?? (widget.mode == PuzzleMode.daily ? 'Daily puzzle' : 'Puzzles')),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: KSpace.lg),
@@ -118,8 +122,8 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
                           delta: _delta,
                           rating: progress.rating,
                           streak: widget.mode == PuzzleMode.daily ? progress.currentDailyStreak(_today) : null,
-                          primaryLabel: widget.mode == PuzzleMode.rated ? 'Next puzzle' : 'More puzzles',
-                          onPrimary: widget.mode == PuzzleMode.rated
+                          primaryLabel: widget.mode != PuzzleMode.daily ? 'Next puzzle' : 'More puzzles',
+                          onPrimary: widget.mode != PuzzleMode.daily
                               ? () => _next(b)
                               : () => context.pushReplacement('/puzzles/rated'),
                           onRetry: () => setState(() {

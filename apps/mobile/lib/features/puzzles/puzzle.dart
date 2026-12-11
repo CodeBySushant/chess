@@ -72,15 +72,21 @@ class PuzzleBank {
   }
 
   /// A puzzle near [rating] that isn't in [seen]; widens the window if needed.
-  Puzzle next({required int rating, Set<String> seen = const {}, Random? random}) {
+  /// With [theme], only puzzles tagged with that Lichess theme are considered.
+  Puzzle next({required int rating, Set<String> seen = const {}, Random? random, String? theme}) {
     final rng = random ?? Random();
+    final pool = theme == null ? puzzles : puzzles.where((p) => p.themes.contains(theme)).toList();
+    if (pool.isEmpty) return next(rating: rating, seen: seen, random: rng);
     for (final window in const [150, 300, 600, 10000]) {
-      final c = puzzles.where((p) => (p.rating - rating).abs() <= window && !seen.contains(p.id)).toList();
+      final c = pool.where((p) => (p.rating - rating).abs() <= window && !seen.contains(p.id)).toList();
       if (c.isNotEmpty) return c[rng.nextInt(c.length)];
     }
     // Everything seen: fall back to the closest-rated puzzle.
-    return puzzles.reduce((a, b) => (a.rating - rating).abs() <= (b.rating - rating).abs() ? a : b);
+    return pool.reduce((a, b) => (a.rating - rating).abs() <= (b.rating - rating).abs() ? a : b);
   }
+
+  /// Number of puzzles tagged with [theme].
+  int countTheme(String theme) => puzzles.where((p) => p.themes.contains(theme)).length;
 }
 
 final puzzleBankProvider = FutureProvider<PuzzleBank>((ref) async {

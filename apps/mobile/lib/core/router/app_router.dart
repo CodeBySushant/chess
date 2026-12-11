@@ -7,7 +7,12 @@ import '../../features/diagnostics/diagnostics_screen.dart';
 import '../../features/game/game_screen.dart';
 import '../../features/history/history_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/learn/endgames_screen.dart';
+import '../../features/learn/learn_content.dart';
 import '../../features/learn/learn_screen.dart';
+import '../../features/learn/lesson_screen.dart';
+import '../../features/learn/openings_screen.dart';
+import '../../features/learn/topic_screens.dart';
 import '../../features/play/game_setup.dart';
 import '../../features/play/play_screen.dart';
 import '../../features/profile/achievements_screen.dart';
@@ -67,6 +72,61 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/puzzles/rated',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const PuzzleScreen(mode: PuzzleMode.rated),
+      ),
+      GoRoute(
+        path: '/puzzles/theme/:theme',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final theme = state.pathParameters['theme']!;
+          return PuzzleScreen(mode: PuzzleMode.themed, theme: theme, title: themeLabel(theme));
+        },
+      ),
+      GoRoute(
+        path: '/lessons',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const LessonsScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (context, state) => LessonScreen(id: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/openings',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const OpeningsScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (context, state) => OpeningTrainerScreen(id: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/endgames',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const EndgamesScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (context, state) => EndgameDrillScreen(id: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/topics/:topic',
+        parentNavigatorKey: rootNavigatorKey,
+        redirect: (context, state) => LearnTopic.byName(state.pathParameters['topic']!) == null ? '/learn' : null,
+        builder: (context, state) => TopicScreen(topic: LearnTopic.byName(state.pathParameters['topic']!)!),
+      ),
+      GoRoute(
+        path: '/saved',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SavedScreen(),
       ),
       GoRoute(
         path: '/puzzles/rush',

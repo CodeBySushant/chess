@@ -120,3 +120,13 @@ under-promotion, checkmate, stalemate, insufficient material, threefold, 50-move
 - Pushed screens (History, Settings, Achievements, Diagnostics) now respect the phone's bottom navigation buttons.
 - Home no longer shows "Continue game" (it stays on Play).
 - Medal-style trophies tried and postponed; shields kept for now.
+
+## Session 10: Learn tab
+- Learn redesigned from the user's mockup: hero, gold Daily Puzzle banner with streak, Puzzles / Puzzle Rush tiles, Learn by Topic cards (Tactics, Openings, Middlegame, Endgame), Learning Tools grid, search and saved (bookmarks).
+- Interactive Lessons: 9 lessons / 18 steps (forks, pins and skewers, discovered attacks, mating patterns, opening principles, open files, outposts, fianchetto, king and pawn). The student plays the moves; wrong moves are not played; Hint / Show move.
+- Opening Trainer: 12 main lines (6 as White, 6 as Black); replies with the book move, tracks clean repetitions.
+- Endgame Trainer: 6 drills against the engine (Q mate, two-rook ladder, R mate, K+P, two pawns, Lucena); fails on stalemate, draws, lost promotion or move limit.
+- Topic pages with lessons, trainer and themed puzzle practice (Lichess themes, new /puzzles/theme/:theme mode).
+- AI Coach shown as "Coming soon" (sheet explains), not a dead button.
+- Content lives in tools/learn/content.mjs and is validated with chess.js before it becomes assets/learn/learn.json.
+- Not compiled in the sandbox (no Flutter SDK access); must be checked on device.
