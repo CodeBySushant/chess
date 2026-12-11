@@ -24,6 +24,8 @@ class ChessBoard extends StatefulWidget {
     this.checkSquare,
     this.showCoordinates = true,
     this.showLegalHints = true,
+    this.arrow,
+    this.arrowColor = const Color(0xCC10B981),
     this.pieceSet = 'cburnett',
   });
 
@@ -38,6 +40,10 @@ class ChessBoard extends StatefulWidget {
 
   /// Draw dots/rings on legal targets. Moves stay legal-only either way.
   final bool showLegalHints;
+
+  /// Optional arrow (e.g. the engine's suggested move in review).
+  final ChessMove? arrow;
+  final Color arrowColor;
   final String pieceSet;
 
   /// Whether a piece of this side may be dragged/selected now.
@@ -169,6 +175,19 @@ class _ChessBoardState extends State<ChessBoard> {
                     height: sq,
                     child: IgnorePointer(
                       child: _MoveHint(capture: widget.pieces.containsKey(t), color: widget.theme.hint),
+                    ),
+                  ),
+                if (widget.arrow != null)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _ArrowPainter(
+                          from: _originOf(widget.arrow!.from, sq) + Offset(sq / 2, sq / 2),
+                          to: _originOf(widget.arrow!.to, sq) + Offset(sq / 2, sq / 2),
+                          color: widget.arrowColor,
+                          width: sq * 0.18,
+                        ),
+                      ),
                     ),
                   ),
                 // Dragged piece, lifted and slightly enlarged under the finger.
@@ -390,4 +409,39 @@ class _BoardPainter extends CustomPainter {
       o.checkSquare != checkSquare ||
       o.hover != hover ||
       o.showCoordinates != showCoordinates;
+}
+
+class _ArrowPainter extends CustomPainter {
+  _ArrowPainter({required this.from, required this.to, required this.color, required this.width});
+  final Offset from;
+  final Offset to;
+  final Color color;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final delta = to - from;
+    final len = delta.distance;
+    if (len < 1) return;
+    final dir = delta / len;
+    final normal = Offset(-dir.dy, dir.dx);
+    final headLen = width * 2.2;
+    final headHalf = width * 1.4;
+    final shaftEnd = to - dir * headLen;
+
+    final paint = Paint()..color = color;
+    final shaft = Path()
+      ..moveTo((from + normal * width / 2).dx, (from + normal * width / 2).dy)
+      ..lineTo((shaftEnd + normal * width / 2).dx, (shaftEnd + normal * width / 2).dy)
+      ..lineTo((shaftEnd + normal * headHalf).dx, (shaftEnd + normal * headHalf).dy)
+      ..lineTo(to.dx, to.dy)
+      ..lineTo((shaftEnd - normal * headHalf).dx, (shaftEnd - normal * headHalf).dy)
+      ..lineTo((shaftEnd - normal * width / 2).dx, (shaftEnd - normal * width / 2).dy)
+      ..lineTo((from - normal * width / 2).dx, (from - normal * width / 2).dy)
+      ..close();
+    canvas.drawPath(shaft, paint);
+  }
+
+  @override
+  bool shouldRepaint(_ArrowPainter o) => o.from != from || o.to != to || o.color != color || o.width != width;
 }

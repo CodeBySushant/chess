@@ -1,28 +1,70 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/compete/compete_screen.dart';
 import '../../features/diagnostics/diagnostics_screen.dart';
 import '../../features/game/game_screen.dart';
-import '../../features/play/play_hub_screen.dart';
+import '../../features/history/history_screen.dart';
+import '../../features/home/home_screen.dart';
+import '../../features/learn/learn_screen.dart';
+import '../../features/play/game_setup.dart';
+import '../../features/play/play_screen.dart';
+import '../../features/profile/profile_screen.dart';
+import '../../features/review/review_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/shell/app_shell.dart';
 
-/// Route table. Auth redirect + five-tab StatefulShellRoute land in Sections 02–03.
+/// Tabs live in a StatefulShellRoute; full-screen pages (game, review, settings) sit above it.
 final routerProvider = Provider<GoRouter>((ref) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
   final router = GoRouter(
-    initialLocation: '/',
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/home',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const PlayHubScreen()),
+      GoRoute(path: '/', redirect: (context, state) => '/home'),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (c, s) => const HomeScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/play', builder: (c, s) => const PlayScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/learn', builder: (c, s) => const LearnScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/compete', builder: (c, s) => const CompeteScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/profile', builder: (c, s) => const ProfileScreen())]),
+        ],
+      ),
       GoRoute(
         path: '/game',
-        // A game needs its args; without them (e.g. process restart) go back to the hub.
-        redirect: (context, state) => state.extra is GameRouteArgs ? null : '/',
+        parentNavigatorKey: rootNavigatorKey,
+        // A game needs its args; without them (e.g. process restart) go home.
+        redirect: (context, state) => state.extra is GameRouteArgs ? null : '/home',
         builder: (context, state) {
           final args = state.extra! as GameRouteArgs;
           return GameScreen(config: args.config, resume: args.resume);
         },
       ),
-      GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
-      GoRoute(path: '/dev/diagnostics', builder: (context, state) => const DiagnosticsScreen()),
+      GoRoute(
+        path: '/history',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const HistoryScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (context, state) => ReviewScreen(gameId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/settings',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/dev/diagnostics',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const DiagnosticsScreen(),
+      ),
     ],
   );
   ref.onDispose(router.dispose);

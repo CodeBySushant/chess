@@ -63,3 +63,18 @@ under-promotion, checkmate, stalemate, insufficient material, threefold, 50-move
 **Tests added:** `time_and_storage_test` (clock format, categories, SavedGame JSON, store persist/corrupt handling, settings persistence), plus resume and timed-UI widget tests. Shared harness in `test/test_app.dart`.
 
 **Session 3 result (user machine):** 31/31 tests pass. Android build failed with the Kotlin incremental-cache "different roots" bug (project on D:, pub cache on C:). Workaround: add `kotlin.incremental=false` to `android/gradle.properties`, then `flutter clean`. The android/ folder is generated, so this must be re-applied if it's ever regenerated. Removed two unused imports flagged by the analyzer.
+
+## 2026-12-12 — Session 4
+
+**User-verified before this session:** session 3 passed (31/31 tests) and ran on the device. Sound focus was changed to `mixWithOthers` because each move was pausing other apps' audio. Pushed as 7 feature commits.
+
+**Added**
+- Navigation: `StatefulShellRoute.indexedStack` with Home, Play, Learn, Compete and Profile. Game, review, history and settings are full-screen routes on the root navigator.
+- `GameResult` and `EndReason` moved to `game_result.dart`, now with JSON and reason text.
+- History: `GameRecord` and `HistoryStore` (shared_prefs, capped at 300, newest first, corrupt entries skipped). The controller records each finished game once and exposes `lastRecordId`.
+- Stats: `PlayerStats` (W/L/D from the player's side, streaks, record by colour and by level). Pass & play is excluded from W/L.
+- Review: `analyzePosition` / `analyzePositionAsync` (depth 3, quiescence, 1.5 s cap, mate clamped to ±10000). `review_math.dart` uses a Lichess-style win% curve and accuracy formula. Classification thresholds are 5/10/20 win% for inaccuracy/mistake/blunder. Analysis is cached on the record.
+- UI: history screen with filters and swipe-to-delete plus undo; review screen with replay controls, a move list coloured by class, a feedback banner, an eval graph (tap or drag to jump), a summary card, and a best-move arrow on the board.
+- The play hub was split into `game_setup.dart`, `continue_card.dart`, `mode_tile.dart` and `play_screen.dart`. `play_hub_screen.dart` was removed.
+
+**Tests:** `review_math_test`, `history_test`, `navigation_and_review_test` (tabs, fool's mate saved to history, review replay with cached analysis), and the `analyzePosition` tests in `engine_test`.

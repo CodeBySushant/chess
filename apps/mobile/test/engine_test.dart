@@ -38,4 +38,21 @@ void main() {
     final uci = await findBestMove(ChessPosition.startFen, EngineLevel.byId(2), seed: 7);
     expect(uci, isNotNull);
   });
+
+  test('analyzePosition reports best move and a mate score', () {
+    final e = analyzePosition('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1');
+    expect(e, isNotNull);
+    expect(e!.bestMove, 'a1a8');
+    expect(e.score, PositionEval.mateScore);
+  });
+
+  test('analyzePosition returns null when there are no legal moves', () {
+    expect(analyzePosition('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'), isNull);
+  });
+
+  test('analyzePosition scores material from the side to move', () {
+    // White is a queen up; Black to move should see a large negative score.
+    final e = analyzePosition('4k3/8/8/8/8/8/8/3QK3 b - - 0 1');
+    expect(e!.score, lessThan(-500));
+  });
 }

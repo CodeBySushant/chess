@@ -14,6 +14,59 @@ Future<String?> findBestMove(String fen, EngineLevel level, {int? seed}) {
   return Isolate.run(() => searchBestMove(fen, level, seed: seed));
 }
 
+/// Best move and its score, from the side to move's point of view.
+class PositionEval {
+  const PositionEval({required this.bestMove, required this.score});
+  final String bestMove;
+
+  /// Centipawns for the side to move. Mates are clamped to ±[mateScore].
+  final int score;
+
+  static const mateScore = 10000;
+}
+
+/// Settings used when reviewing a finished game: deterministic, no noise.
+const analysisLevel = EngineLevel(
+  id: 0,
+  name: 'Analysis',
+  approxRating: 1600,
+  depth: 3,
+  noiseCp: 0,
+  blunderChance: 0,
+  quiescence: true,
+  timeLimitMs: 1500,
+);
+
+/// Evaluates one position on a background isolate. Null when there is no legal move.
+Future<PositionEval?> analyzePositionAsync(String fen, {EngineLevel level = analysisLevel}) =>
+    Isolate.run(() => analyzePosition(fen, level: level));
+
+/// Synchronous evaluation (tests, and inside the isolate).
+PositionEval? analyzePosition(String fen, {EngineLevel level = analysisLevel}) {
+  final root = ch.Chess.fromFEN(fen);
+  final rootMoves = root.generate_moves();
+  if (rootMoves.isEmpty) return null;
+
+  final search = _Search(level, Stopwatch()..start());
+  List<_Scored>? lastComplete;
+  for (var depth = 1; depth <= level.depth; depth++) {
+    try {
+      lastComplete = search.scoreRoot(ch.Chess.fromFEN(fen), depth);
+    } on _Timeout {
+      break;
+    }
+  }
+  if (lastComplete == null || lastComplete.isEmpty) {
+    return PositionEval(bestMove: _uci(rootMoves.first), score: evaluate(root));
+  }
+  final best = lastComplete.map((s) => s.score).reduce(max);
+  final pick = lastComplete.firstWhere((s) => s.score == best);
+  final clamped = best.abs() > _mateThreshold
+      ? (best > 0 ? PositionEval.mateScore : -PositionEval.mateScore)
+      : best.clamp(-PositionEval.mateScore + 1, PositionEval.mateScore - 1).toInt();
+  return PositionEval(bestMove: _uci(pick.move), score: clamped);
+}
+
 /// Synchronous search (used by tests and inside the isolate). Returns UCI or null if no moves.
 String? searchBestMove(String fen, EngineLevel level, {int? seed}) {
   final rng = Random(seed);

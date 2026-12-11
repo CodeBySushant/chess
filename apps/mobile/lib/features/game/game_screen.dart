@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../chess/chess_position.dart';
 import '../../core/theme/tokens.dart';
@@ -107,15 +108,7 @@ class _GameViewState extends ConsumerState<_GameView> {
     } else {
       title = r.winner == Side.white ? 'White wins' : 'Black wins';
     }
-    final reason = switch (r.reason) {
-      EndReason.checkmate => 'by checkmate',
-      EndReason.resignation => 'by resignation',
-      EndReason.timeout => r.winner == null ? 'timeout vs insufficient material' : 'on time',
-      EndReason.stalemate => 'by stalemate',
-      EndReason.insufficientMaterial => 'insufficient material',
-      EndReason.threefold => 'threefold repetition',
-      EndReason.fiftyMove => '50-move rule',
-    };
+    final reason = r.reasonText;
 
     showDialog<void>(
       context: context,
@@ -124,13 +117,15 @@ class _GameViewState extends ConsumerState<_GameView> {
         content: Text('${r.score} · $reason', textAlign: TextAlign.center),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _copyPgn();
-            },
-            child: const Text('Copy PGN'),
-          ),
+          if (_ctrl.lastRecordId != null)
+            TextButton(
+              onPressed: () {
+                final id = _ctrl.lastRecordId!;
+                Navigator.pop(ctx);
+                context.push('/history/$id');
+              },
+              child: const Text('Review'),
+            ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);

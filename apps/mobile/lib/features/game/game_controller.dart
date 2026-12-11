@@ -9,9 +9,12 @@ import '../../chess/chess_position.dart';
 import '../../chess/engine/engine_level.dart';
 import '../../chess/engine/search.dart';
 import '../../core/audio/sound_service.dart';
+import '../history/game_record.dart';
 import '../settings/settings_controller.dart';
+import 'game_result.dart';
 import 'saved_game.dart';
 
+export 'game_result.dart';
 export 'saved_game.dart' show GameConfig, GameMode, SavedGame;
 export 'time_control.dart';
 
@@ -24,18 +27,6 @@ class GameLaunch {
 
 /// Overridden per game screen via a nested ProviderScope.
 final gameLaunchProvider = Provider<GameLaunch>((ref) => throw UnimplementedError('scope me'));
-
-enum EndReason { checkmate, stalemate, insufficientMaterial, threefold, fiftyMove, resignation, timeout }
-
-class GameResult {
-  const GameResult({required this.reason, this.winner});
-
-  /// Null for draws.
-  final Side? winner;
-  final EndReason reason;
-
-  String get score => winner == null ? '½–½' : (winner == Side.white ? '1–0' : '0–1');
-}
 
 class GameState {
   const GameState({
@@ -126,6 +117,9 @@ class GameController extends AutoDisposeNotifier<GameState> {
   /// Null when the game is untimed.
   final ValueNotifier<ClockState?> clock = ValueNotifier(null);
 
+  /// History id of the game once it has finished (for "Review").
+  String? lastRecordId;
+
   @override
   GameState build() {
     final launch = ref.watch(gameLaunchProvider);
@@ -210,6 +204,7 @@ class GameController extends AutoDisposeNotifier<GameState> {
 
   void restart() {
     _generation++;
+    lastRecordId = null;
     _pos = ChessPosition();
     _resetClocks();
     state = _snapshot(flipped: state.flipped);
@@ -450,6 +445,14 @@ class GameController extends AutoDisposeNotifier<GameState> {
     _ticker = null;
     _sound(GameSound.gameEnd);
     ref.read(savedGameProvider.notifier).clear();
+    final result = state.result;
+    if (lastRecordId == null && result != null && _pos.played.isNotEmpty) {
+      lastRecordId = ref.read(historyProvider.notifier).add(
+            config: _config,
+            moves: [for (final m in _pos.played) m.move.uci],
+            result: result,
+          );
+    }
   }
 
   void _sound(GameSound s) {
