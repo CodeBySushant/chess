@@ -1,9 +1,30 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/storage/prefs.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: KingsideApp()));
+  _registerAssetLicences();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(
+    ProviderScope(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+      child: const KingsideApp(),
+    ),
+  );
+}
+
+/// Credits for bundled third-party artwork, shown on the Licences page.
+void _registerAssetLicences() {
+  LicenseRegistry.addLicense(() async* {
+    yield const LicenseEntryWithLineBreaks(
+      ['Chess pieces: cburnett'],
+      'Chess piece artwork by Colin M.L. Burnett, licensed under CC BY-SA 3.0 '
+      '(https://creativecommons.org/licenses/by-sa/3.0/). Used unmodified.',
+    );
+  });
 }
