@@ -130,3 +130,8 @@ under-promotion, checkmate, stalemate, insufficient material, threefold, 50-move
 - AI Coach shown as "Coming soon" (sheet explains), not a dead button.
 - Content lives in tools/learn/content.mjs and is validated with chess.js before it becomes assets/learn/learn.json.
 - Not compiled in the sandbox (no Flutter SDK access); must be checked on device.
+
+## Session 11: Play tab
+- Play redesigned, kept simple on request: hero header, gold Continue banner with a mini board of the unfinished game, and three large cards (Play Computer in gold, Pass & Play, Play Online as Coming soon) with piece art.
+- New-game sheet restyled: opponent avatars, White / Random / Black tiles, time-control cards; remembers the last choices (play.v1).
+- A first version with Quick Game and a bot carousel was removed as too busy.
