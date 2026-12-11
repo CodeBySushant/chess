@@ -108,3 +108,9 @@ under-promotion, checkmate, stalemate, insufficient material, threefold, 50-move
 - New "Your name" setting, used by the Home greeting and Profile.
 - Puzzle progress now keeps the dates of solved daily puzzles (last 60) for the week row.
 - Not compiled here (no Flutter SDK access in the sandbox). Must be checked on device.
+
+## Session 8: Profile redesign
+- Profile rebuilt from the user's mockup: hero photo, tappable piece avatar (12 pieces) with edit badge, editable name, "Beat X bot" badge, stats strip (puzzle rating, best win, rush best, best streak), Stats Overview with animated win-rate ring and 7/30-day/all-time filter, 2x2 links, Trophies row.
+- Online-only items in the mockup (Rapid/Blitz/Classical ratings, global rank, Premium, @username) are replaced with real offline numbers until the backend exists.
+- New achievements (11), computed from local games and puzzles; /achievements screen with progress bars.
+- Shared UI kit (core/widgets/ui_kit.dart) used by Home and Profile.

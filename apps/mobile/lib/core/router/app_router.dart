@@ -10,6 +10,7 @@ import '../../features/home/home_screen.dart';
 import '../../features/learn/learn_screen.dart';
 import '../../features/play/game_setup.dart';
 import '../../features/play/play_screen.dart';
+import '../../features/profile/achievements_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/puzzles/puzzle_screen.dart';
 import '../../features/puzzles/rush_screen.dart';
@@ -71,6 +72,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/puzzles/rush',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const RushScreen(),
+      ),
+      GoRoute(
+        path: '/achievements',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AchievementsScreen(),
       ),
       GoRoute(
         path: '/settings',

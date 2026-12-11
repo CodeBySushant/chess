@@ -33,3 +33,6 @@ String timeAgo(DateTime t, {DateTime? now}) {
   if (d.inDays < 7) return '${d.inDays}d ago';
   return '${t.day} ${_months[t.month - 1]}';
 }
+
+/// "Dec 2026".
+String monthYear(DateTime t) => '${_months[t.month - 1]} ${t.year}';

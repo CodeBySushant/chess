@@ -5,6 +5,7 @@ import '../../chess/chess_position.dart';
 import '../../core/theme/board_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../board/chess_board.dart';
+import 'edit_name_dialog.dart';
 import 'settings_controller.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -30,7 +31,7 @@ class SettingsScreen extends ConsumerWidget {
                 title: const Text('Your name'),
                 subtitle: Text(s.playerName.isEmpty ? 'Used in the Home greeting' : s.playerName),
                 trailing: const Icon(Icons.edit_outlined),
-                onTap: () => _editName(context, ctrl, s.playerName),
+                onTap: () => editPlayerName(context, ctrl, s.playerName),
               ),
               const Divider(),
               const _Header('Appearance'),
@@ -107,30 +108,6 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-Future<void> _editName(BuildContext context, SettingsController ctrl, String current) async {
-  final controller = TextEditingController(text: current);
-  final name = await showDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Your name'),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        maxLength: 24,
-        textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(hintText: 'e.g. Sushant'),
-        onSubmitted: (v) => Navigator.pop(ctx, v),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Save')),
-      ],
-    ),
-  );
-  controller.dispose();
-  if (name != null) ctrl.update((x) => x.copyWith(playerName: name.trim()));
 }
 
 class _Header extends StatelessWidget {

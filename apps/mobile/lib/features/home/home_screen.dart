@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../chess/engine/engine_level.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
+import '../../core/widgets/ui_kit.dart';
 import '../game/saved_game.dart';
 import '../history/game_record.dart';
 import '../history/player_stats.dart';
@@ -13,11 +14,6 @@ import '../play/game_setup.dart';
 import '../puzzles/puzzle_progress.dart';
 import '../settings/settings_controller.dart';
 
-const _cardRadius = 18.0;
-
-/// Gold that stays readable: bright on dark backgrounds, deeper on light ones.
-Color _accent(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? KColors.goldLight : const Color(0xFF9A6B1F);
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -34,7 +30,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       body: Stack(
         children: [
-          const _HeroBackdrop(),
+          const HeroBackdrop(),
           SafeArea(
             bottom: false,
             child: Center(
@@ -100,56 +96,6 @@ class HomeScreen extends ConsumerWidget {
 }
 
 /// The photo sits top-right and fades into the background on the left and bottom.
-class _HeroBackdrop extends StatelessWidget {
-  const _HeroBackdrop();
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = Theme.of(context).scaffoldBackgroundColor;
-    final width = MediaQuery.sizeOf(context).width;
-    final height = (width * 0.95).clamp(300.0, 460.0);
-    return Positioned(
-      top: 0,
-      right: 0,
-      left: 0,
-      height: height,
-      child: IgnorePointer(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              'assets/images/home_hero.jpg',
-              fit: BoxFit.cover,
-              alignment: const Alignment(0.75, 0),
-              excludeFromSemantics: true,
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [bg, bg.withValues(alpha: 0.85), bg.withValues(alpha: 0.1)],
-                  stops: const [0.0, 0.42, 0.85],
-                ),
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [bg.withValues(alpha: 0), bg.withValues(alpha: 0), bg],
-                  stops: const [0.0, 0.6, 1.0],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _Header extends StatelessWidget {
   const _Header();
 
@@ -162,7 +108,7 @@ class _Header extends StatelessWidget {
           'assets/pieces/cburnett/wN.svg',
           width: 40,
           height: 40,
-          colorFilter: ColorFilter.mode(_accent(context), BlendMode.srcIn),
+          colorFilter: ColorFilter.mode(accentGold(context), BlendMode.srcIn),
           semanticsLabel: 'Kingside',
         ),
         const SizedBox(width: KSpace.sm),
@@ -172,7 +118,7 @@ class _Header extends StatelessWidget {
               TextSpan(text: 'King', style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
               TextSpan(
                 text: 'side',
-                style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: _accent(context)),
+                style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: accentGold(context)),
               ),
             ],
           ),
@@ -181,27 +127,7 @@ class _Header extends StatelessWidget {
         IconButton(
           tooltip: 'Notifications',
           iconSize: 28,
-          onPressed: () => showModalBottomSheet<void>(
-            context: context,
-            builder: (ctx) => const SafeArea(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(KSpace.xl, 0, KSpace.xl, KSpace.xxl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.notifications_none, size: 40),
-                    SizedBox(height: KSpace.md),
-                    Text('No notifications yet'),
-                    SizedBox(height: KSpace.xs),
-                    Text(
-                      'Challenges and tournament updates will appear here once online play arrives.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          onPressed: () => showNotificationsSheet(context),
           icon: const Icon(Icons.notifications_none_rounded),
         ),
       ],
@@ -218,15 +144,15 @@ class _ContinueBanner extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = saved.config;
     final who = c.mode == GameMode.passAndPlay ? 'Pass & Play' : 'vs ${EngineLevel.byId(c.level).name}';
-    return _Tappable(
+    return Tappable(
       onTap: () => context.push('/game', extra: GameRouteArgs(c, resume: saved)),
-      color: _accent(context).withValues(alpha: 0.08),
-      border: _accent(context).withValues(alpha: 0.45),
+      color: accentGold(context).withValues(alpha: 0.08),
+      border: accentGold(context).withValues(alpha: 0.45),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Icon(Icons.history_toggle_off, color: _accent(context)),
+            Icon(Icons.history_toggle_off, color: accentGold(context)),
             const SizedBox(width: KSpace.md),
             Expanded(
               child: Text(
@@ -235,7 +161,7 @@ class _ContinueBanner extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Icon(Icons.chevron_right, color: _accent(context)),
+            Icon(Icons.chevron_right, color: accentGold(context)),
           ],
         ),
       ),
@@ -257,7 +183,7 @@ class _PlayCards extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _Tappable(
+            child: Tappable(
               onTap: () => showGameSetup(context, GameMode.vsComputer, replacesSaved: hasSaved),
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
@@ -279,14 +205,14 @@ class _PlayCards extends StatelessWidget {
           ),
           const SizedBox(width: KSpace.md),
           Expanded(
-            child: _Tappable(
+            child: Tappable(
               onTap: () => showGameSetup(context, GameMode.passAndPlay, replacesSaved: hasSaved),
               color: scheme.surfaceContainer,
               border: scheme.outline,
               child: _PlayCardContent(
                 icon: Icons.people_alt_rounded,
-                iconColor: _accent(context),
-                iconBg: _accent(context).withValues(alpha: 0.12),
+                iconColor: accentGold(context),
+                iconBg: accentGold(context).withValues(alpha: 0.12),
                 title: 'Pass & Play',
                 subtitle: 'Play with a friend',
                 titleStyle: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -343,25 +269,11 @@ class _PlayCardContent extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            _OneLine(title, style: titleStyle),
+            OneLine(title, style: titleStyle),
             const SizedBox(height: 2),
-            _OneLine(subtitle, style: subtitleStyle),
+            OneLine(subtitle, style: subtitleStyle),
           ],
         ),
-      );
-}
-
-/// A single line that shrinks slightly instead of cutting off with "...".
-class _OneLine extends StatelessWidget {
-  const _OneLine(this.text, {this.style});
-  final String text;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) => FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Text(text, style: style, maxLines: 1),
       );
 }
 
@@ -381,7 +293,7 @@ class _DailyPuzzleStreakCard extends ConsumerWidget {
     final monday = today.subtract(Duration(days: today.weekday - 1));
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final accent = _accent(context);
+    final accent = accentGold(context);
 
     final title = Row(
       children: [
@@ -396,8 +308,8 @@ class _DailyPuzzleStreakCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _OneLine('Daily Puzzle', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-              _OneLine(
+              OneLine('Daily Puzzle', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              OneLine(
                 doneToday ? 'Solved today. Nice!' : "Solve today's challenge",
                 style: t.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),
@@ -469,7 +381,7 @@ class _DailyPuzzleStreakCard extends ConsumerWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(_cardRadius),
+        borderRadius: BorderRadius.circular(kCardRadius),
         border: Border.all(color: scheme.outline),
       ),
       child: LayoutBuilder(
@@ -537,7 +449,7 @@ class _DayBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final accent = _accent(context);
+    final accent = accentGold(context);
     final border = isToday && !done
         ? Border.all(color: accent, width: 1.8)
         : done
@@ -602,7 +514,7 @@ class _RecentGameTile extends StatelessWidget {
     };
     final tc = c.timeControl == null ? 'No clock' : '${c.timeControl!.minutes} min';
 
-    return _Tappable(
+    return Tappable(
       onTap: () => context.push('/history/${game.id}'),
       color: scheme.surfaceContainer,
       border: scheme.outline.withValues(alpha: 0.7),
@@ -675,45 +587,6 @@ class _RecentGameTile extends StatelessWidget {
             Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Rounded, inked surface used by the Home cards.
-class _Tappable extends StatelessWidget {
-  const _Tappable({
-    required this.onTap,
-    required this.child,
-    this.color,
-    this.gradient,
-    this.border,
-    this.shadow,
-    this.radius = _cardRadius,
-  });
-
-  final VoidCallback onTap;
-  final Widget child;
-  final Color? color;
-  final Gradient? gradient;
-  final Color? border;
-  final Color? shadow;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(radius);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: r,
-        color: gradient == null ? color : null,
-        gradient: gradient,
-        border: border == null ? null : Border.all(color: border!),
-        boxShadow: shadow == null ? null : [BoxShadow(color: shadow!, blurRadius: 18, offset: const Offset(0, 6))],
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(borderRadius: r, onTap: onTap, child: child),
       ),
     );
   }
