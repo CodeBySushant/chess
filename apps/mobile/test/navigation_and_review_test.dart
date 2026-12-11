@@ -49,7 +49,7 @@ void main() {
 
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
-    expect(find.text('Puzzles and lessons are coming'), findsOneWidget);
+    expect(find.text('Puzzle Rush'), findsOneWidget);
 
     await tester.tap(find.text('Compete'));
     await tester.pumpAndSettle();

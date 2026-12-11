@@ -1,6 +1,6 @@
 # BUILD_PROGRESS
 
-_Last updated: 2026-12-12 (session 4)_
+_Last updated: 2026-12-12 (session 5)_
 
 ## Direction
 The user decided to **build offline features first and do the backend last** (session 2). The backend code from session 1 stays in place, unused.
@@ -8,7 +8,8 @@ The user decided to **build offline features first and do the backend last** (se
 ## Current section
 Offline track. S01/S04/S05 core **verified on the user's phone (Samsung SM A266B)**: analyze clean, 19/19 tests after fix2.
 Session 3 (clocks, sounds, settings, resume) verified: 31/31 tests, running on device, pushed to GitHub.
-Session 4 added five-tab navigation, game history, stats and engine review (**not yet compiled**).
+Session 4 (tabs, history, stats, review) verified: 46/46 tests, on device, pushed.
+Session 5 added puzzles: daily, rated, Puzzle Rush (**not yet compiled**).
 
 ## Completed
 - none fully.
@@ -23,6 +24,7 @@ Session 4 added five-tab navigation, game history, stats and engine review (**no
 | 03 Home & navigation (offline) | Five-tab shell (StatefulShellRoute), Home with greeting, record, Continue card, quick actions and recent games; Learn/Compete show honest coming-soon states | Notifications, daily puzzle entry, backend data |
 | 07 Profiles (offline) | Local stats: W/L/D, streaks, by colour and engine level; game history with filters, swipe-to-delete and undo | Ratings (Glicko-2), server sync |
 | 09 Analysis (offline) | Review with the built-in engine: per-move eval, best/good/inaccuracy/mistake/blunder, accuracy %, eval graph, best-move arrow, results cached on the record | Stockfish server analysis, AI coach |
+| 08 Learning (puzzles) | Bundled Lichess puzzles (16 seed, ~2,760 after `tools/puzzles` build), daily puzzle and streak, rated puzzles (Elo-style, K 40→20), Puzzle Rush (3 min, 3 strikes, rising difficulty), hints, solution playback, any-mate acceptance | Lessons, opening/endgame trainers, Puzzle Battle (online) |
 | 12 Settings (offline part) | Theme mode, board theme, coordinates, legal hints, sound, vibration (persisted); licences page with piece credit | Profile/privacy/account (backend) |
 
 ## Pending
@@ -40,4 +42,5 @@ Session 4 added five-tab navigation, game history, stats and engine review (**no
 
 ## Resume here
 1. Get the user's `flutter analyze` / `flutter test` output for session 3 and fix any errors.
-2. Next offline candidates: puzzles from a bundled CC0 Lichess set (daily, rush, streaks), opening/endgame trainers, premoves, original piece art, app icon and splash.
+2. User runs `tools/puzzles` build to replace the 16-puzzle seed set.
+3. Next offline candidates: opening/endgame trainers, premoves, original piece art, app icon and splash; or start the backend (Section 02 auth).

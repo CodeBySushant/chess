@@ -30,3 +30,4 @@ flutter:
   assets:
     - assets/pieces/cburnett/
     - assets/sounds/
+    - assets/puzzles/

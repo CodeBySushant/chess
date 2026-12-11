@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../chess/chess_position.dart';
 import '../../core/theme/tokens.dart';
 import '../board/chess_board.dart';
+import '../board/promotion_picker.dart';
 import '../settings/settings_controller.dart';
 import 'game_controller.dart';
 
@@ -54,48 +54,10 @@ class _GameViewState extends ConsumerState<_GameView> {
   Future<void> _onMove(String from, String to) async {
     String? promo;
     if (_ctrl.needsPromotion(from, to)) {
-      promo = await _pickPromotion(ref.read(gameControllerProvider).turn);
+      promo = await showPromotionPicker(context, ref.read(gameControllerProvider).turn);
       if (promo == null) return; // cancelled
     }
     _ctrl.playMove(from, to, promotion: promo);
-  }
-
-  Future<String?> _pickPromotion(Side side) {
-    final prefix = side == Side.white ? 'w' : 'b';
-    const options = [('q', 'Q', 'Queen'), ('r', 'R', 'Rook'), ('b', 'B', 'Bishop'), ('n', 'N', 'Knight')];
-    return showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(KSpace.lg, 0, KSpace.lg, KSpace.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Promote to', style: Theme.of(ctx).textTheme.titleMedium),
-              const SizedBox(height: KSpace.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  for (final (code, letter, name) in options)
-                    Semantics(
-                      label: name,
-                      button: true,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(KRadius.md),
-                        onTap: () => Navigator.pop(ctx, code),
-                        child: Padding(
-                          padding: const EdgeInsets.all(KSpace.sm),
-                          child: SvgPicture.asset('assets/pieces/cburnett/$prefix$letter.svg', width: 64, height: 64),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   void _showResult(GameResult r) {

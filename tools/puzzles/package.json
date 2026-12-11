@@ -1,0 +1,17 @@
+{
+  "name": "@kingside/puzzle-tools",
+  "version": "1.0.0",
+  "description": "Builds the bundled puzzle set from the Lichess puzzle database (CC0)",
+  "scripts": {
+    "build": "node build_puzzles.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "fzstd": "^0.1.1"
+  }
+}

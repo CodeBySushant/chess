@@ -78,3 +78,13 @@ under-promotion, checkmate, stalemate, insufficient material, threefold, 50-move
 - The play hub was split into `game_setup.dart`, `continue_card.dart`, `mode_tile.dart` and `play_screen.dart`. `play_hub_screen.dart` was removed.
 
 **Tests:** `review_math_test`, `history_test`, `navigation_and_review_test` (tabs, fool's mate saved to history, review replay with cached analysis), and the `analyzePosition` tests in `engine_test`.
+
+## 2026-12-12 — Session 5 (puzzles)
+
+**Data:** database.lichess.org is blocked from the build sandbox, so there are two parts:
+- `tools/puzzles/build_puzzles.mjs` (Node, fzstd + chess.js) streams the .zst file and fills 23 rating bands (400–2699). It filters on quality (RD ≤ 80, popularity ≥ 85, plays ≥ 500), validates every move, and stops downloading when all bands are full. It was tested here on a 30k-row synthetic .zst served over HTTP and from a local file: early stop worked and an illegal row was rejected.
+- A 16-puzzle seed set (real Lichess rows, each validated with chess.js) ships until the user runs the build.
+
+**App:** `Puzzle`/`PuzzleBank` (deterministic daily puzzle from the 1000–1900 pool; next puzzle widens the rating window ±150/300/600/any and skips puzzles already seen). `PuzzleSession` handles the rules in pure Dart: scripted opponent moves, wrong moves are not played, any checkmate is accepted on the final move, and hints or the revealed solution mean the solve isn't clean. `PuzzleProgress` (prefs) stores the rating (Elo, clamped 400–3000), seen ids (capped at 5,000), the daily streak and the best Rush score. UI: `PuzzlePlayer` (board, status line, hint, animated solution), the daily/rated `PuzzleScreen` with a result panel and rating change, `RushScreen` (pauses in the background), and `DailyPuzzleCard` on Home and Learn. The promotion picker was moved to `board/promotion_picker.dart` and is now shared with the game screen. Lichess is credited on the licences page.
+
+**Tests:** `puzzle_test.dart` covers the session rules, goal text, bank daily/next, legality of the bundled asset, rating maths, streaks, Rush best, and a widget solve of a mate-in-one. The navigation test now checks the Learn tab content.

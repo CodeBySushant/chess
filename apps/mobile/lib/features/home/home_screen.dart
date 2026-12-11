@@ -11,6 +11,7 @@ import '../history/game_record_tile.dart';
 import '../history/player_stats.dart';
 import '../play/continue_card.dart';
 import '../play/game_setup.dart';
+import '../puzzles/daily_puzzle_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -76,6 +77,11 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: KSpace.md),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: KSpace.lg),
+                  child: DailyPuzzleCard(),
                 ),
                 const SizedBox(height: KSpace.xl),
                 Padding(

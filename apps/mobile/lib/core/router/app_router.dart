@@ -11,6 +11,8 @@ import '../../features/learn/learn_screen.dart';
 import '../../features/play/game_setup.dart';
 import '../../features/play/play_screen.dart';
 import '../../features/profile/profile_screen.dart';
+import '../../features/puzzles/puzzle_screen.dart';
+import '../../features/puzzles/rush_screen.dart';
 import '../../features/review/review_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/app_shell.dart';
@@ -54,6 +56,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => ReviewScreen(gameId: state.pathParameters['id']!),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/puzzles/daily',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const PuzzleScreen(mode: PuzzleMode.daily),
+      ),
+      GoRoute(
+        path: '/puzzles/rated',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const PuzzleScreen(mode: PuzzleMode.rated),
+      ),
+      GoRoute(
+        path: '/puzzles/rush',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const RushScreen(),
       ),
       GoRoute(
         path: '/settings',

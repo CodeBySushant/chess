@@ -26,5 +26,10 @@ void _registerAssetLicences() {
       'Chess piece artwork by Colin M.L. Burnett, licensed under CC BY-SA 3.0 '
       '(https://creativecommons.org/licenses/by-sa/3.0/). Used unmodified.',
     );
+    yield const LicenseEntryWithLineBreaks(
+      ['Puzzles: Lichess puzzle database'],
+      'Puzzles from the Lichess open database (https://database.lichess.org), '
+      'released under CC0 1.0. Thank you, Lichess.',
+    );
   });
 }
