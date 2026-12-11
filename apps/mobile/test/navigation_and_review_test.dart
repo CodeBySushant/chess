@@ -45,7 +45,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Recent games'), findsOneWidget);
+    expect(find.text('Recent Games'), findsOneWidget);
 
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();

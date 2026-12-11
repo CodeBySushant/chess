@@ -28,6 +28,7 @@ class PuzzleProgress {
     this.dailyStreak = 0,
     this.bestDailyStreak = 0,
     this.rushBest = 0,
+    this.dailyDays = const [],
   });
 
   final int rating;
@@ -42,6 +43,9 @@ class PuzzleProgress {
   final int dailyStreak;
   final int bestDailyStreak;
   final int rushBest;
+
+  /// Day keys of recently completed daily puzzles (last 60), for the week view.
+  final List<String> dailyDays;
 
   bool dailyDoneOn(DateTime day) => lastDaily == dayKey(day);
 
@@ -61,6 +65,7 @@ class PuzzleProgress {
     int? dailyStreak,
     int? bestDailyStreak,
     int? rushBest,
+    List<String>? dailyDays,
   }) =>
       PuzzleProgress(
         rating: rating ?? this.rating,
@@ -71,6 +76,7 @@ class PuzzleProgress {
         dailyStreak: dailyStreak ?? this.dailyStreak,
         bestDailyStreak: bestDailyStreak ?? this.bestDailyStreak,
         rushBest: rushBest ?? this.rushBest,
+        dailyDays: dailyDays ?? this.dailyDays,
       );
 
   Map<String, Object?> toJson() => {
@@ -82,6 +88,7 @@ class PuzzleProgress {
         'dailyStreak': dailyStreak,
         'bestDailyStreak': bestDailyStreak,
         'rushBest': rushBest,
+        'dailyDays': dailyDays,
       };
 
   factory PuzzleProgress.fromJson(Map<String, dynamic> j) => PuzzleProgress(
@@ -93,6 +100,7 @@ class PuzzleProgress {
         dailyStreak: j['dailyStreak'] as int? ?? 0,
         bestDailyStreak: j['bestDailyStreak'] as int? ?? 0,
         rushBest: j['rushBest'] as int? ?? 0,
+        dailyDays: ((j['dailyDays'] as List?) ?? const []).cast<String>(),
       );
 }
 
@@ -137,7 +145,15 @@ class PuzzleProgressStore extends Notifier<PuzzleProgress> {
     if (s.lastDaily == key) return;
     final yesterday = dayKey(today.subtract(const Duration(days: 1)));
     final streak = s.lastDaily == yesterday ? s.dailyStreak + 1 : 1;
-    _set(s.copyWith(lastDaily: key, dailyStreak: streak, bestDailyStreak: max(streak, s.bestDailyStreak)));
+    final days = [...s.dailyDays, key];
+    _set(
+      s.copyWith(
+        lastDaily: key,
+        dailyStreak: streak,
+        bestDailyStreak: max(streak, s.bestDailyStreak),
+        dailyDays: days.length > 60 ? days.sublist(days.length - 60) : days,
+      ),
+    );
   }
 
   /// Returns true if [score] is a new best.

@@ -24,6 +24,15 @@ class SettingsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.symmetric(vertical: KSpace.md),
             children: [
+              const _Header('You'),
+              ListTile(
+                leading: const Icon(Icons.badge_outlined),
+                title: const Text('Your name'),
+                subtitle: Text(s.playerName.isEmpty ? 'Used in the Home greeting' : s.playerName),
+                trailing: const Icon(Icons.edit_outlined),
+                onTap: () => _editName(context, ctrl, s.playerName),
+              ),
+              const Divider(),
               const _Header('Appearance'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: KSpace.lg),
@@ -98,6 +107,30 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _editName(BuildContext context, SettingsController ctrl, String current) async {
+  final controller = TextEditingController(text: current);
+  final name = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Your name'),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        maxLength: 24,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(hintText: 'e.g. Sushant'),
+        onSubmitted: (v) => Navigator.pop(ctx, v),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Save')),
+      ],
+    ),
+  );
+  controller.dispose();
+  if (name != null) ctrl.update((x) => x.copyWith(playerName: name.trim()));
 }
 
 class _Header extends StatelessWidget {

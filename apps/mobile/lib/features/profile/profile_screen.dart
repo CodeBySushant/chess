@@ -6,6 +6,7 @@ import '../../chess/engine/engine_level.dart';
 import '../../core/theme/tokens.dart';
 import '../history/game_record.dart';
 import '../history/player_stats.dart';
+import '../settings/settings_controller.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -16,6 +17,7 @@ class ProfileScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final history = ref.watch(historyProvider);
     final s = PlayerStats.from(history);
+    final name = ref.watch(settingsProvider.select((x) => x.playerName.trim()));
 
     return Scaffold(
       appBar: AppBar(
@@ -46,7 +48,7 @@ class ProfileScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Guest', style: t.titleLarge),
+                        Text(name.isEmpty ? 'Guest' : name, style: t.titleLarge),
                         Text('Playing offline · stats are kept on this phone', style: t.bodySmall),
                       ],
                     ),

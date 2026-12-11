@@ -101,3 +101,10 @@ under-promotion, checkmate, stalemate, insufficient material, threefold, 50-move
 **Tests:** `polish_test.dart` covers reachable squares, sound priority, and a premove played against the real engine (level 1).
 
 **Session 6 device run:** sounds play, but a crash appeared: "ValueNotifier<ClockState?> used after being disposed". Root cause: `GameScreen` built a new `GameLaunch` on every rebuild, Riverpod treated that as a changed override, and the game controller was invalidated. That disposed the clock (twice, because it was a field-level final) and could **reset a game in progress**, for example when returning from Review. Fix: `GameScreen` is now stateful and holds one `GameLaunch`; the controller creates its clock notifier per build. Added a regression test that rebuilds the screen mid-game.
+
+## Session 7: Home redesign
+- Rebuilt the Home screen from the user's mockup: hero photo that fades into the background, gold knight logo, greeting with name, gold "Play Computer" and dark "Pass & Play" cards, Daily Puzzle card with a week-streak row (Mon to Sun), Recent Games list with Won/Lost/Draw icons and relative times.
+- Outfit font (OFL) bundled and set as the app font. Gold nav highlight, darker graphite background.
+- New "Your name" setting, used by the Home greeting and Profile.
+- Puzzle progress now keeps the dates of solved daily puzzles (last 60) for the week row.
+- Not compiled here (no Flutter SDK access in the sandbox). Must be checked on device.

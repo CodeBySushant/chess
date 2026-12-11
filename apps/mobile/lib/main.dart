@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,6 +39,7 @@ void _registerAssetLicences() {
       'Chess piece artwork by Colin M.L. Burnett, licensed under CC BY-SA 3.0 '
       '(https://creativecommons.org/licenses/by-sa/3.0/). Used unmodified.',
     );
+    yield LicenseEntryWithLineBreaks(['Outfit font'], await rootBundle.loadString('assets/fonts/OFL-Outfit.txt'));
     yield const LicenseEntryWithLineBreaks(
       ['Puzzles: Lichess puzzle database'],
       'Puzzles from the Lichess open database (https://database.lichess.org), '

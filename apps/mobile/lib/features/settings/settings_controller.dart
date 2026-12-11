@@ -15,6 +15,7 @@ class AppSettings {
     this.haptics = true,
     this.coordinates = true,
     this.legalHints = true,
+    this.playerName = '',
   });
 
   final ThemeMode themeMode;
@@ -23,6 +24,9 @@ class AppSettings {
   final bool haptics;
   final bool coordinates;
   final bool legalHints;
+
+  /// Shown in the Home greeting. Empty until the user sets it (no account yet).
+  final String playerName;
 
   BoardTheme get boardTheme =>
       BoardTheme.all.firstWhere((t) => t.id == boardThemeId, orElse: () => BoardTheme.emerald);
@@ -34,6 +38,7 @@ class AppSettings {
     bool? haptics,
     bool? coordinates,
     bool? legalHints,
+    String? playerName,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -42,6 +47,7 @@ class AppSettings {
         haptics: haptics ?? this.haptics,
         coordinates: coordinates ?? this.coordinates,
         legalHints: legalHints ?? this.legalHints,
+        playerName: playerName ?? this.playerName,
       );
 
   Map<String, Object> toJson() => {
@@ -51,6 +57,7 @@ class AppSettings {
         'haptics': haptics,
         'coordinates': coordinates,
         'legalHints': legalHints,
+        'playerName': playerName,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
@@ -62,6 +69,7 @@ class AppSettings {
       haptics: j['haptics'] as bool? ?? d.haptics,
       coordinates: j['coordinates'] as bool? ?? d.coordinates,
       legalHints: j['legalHints'] as bool? ?? d.legalHints,
+      playerName: j['playerName'] as String? ?? d.playerName,
     );
   }
 }

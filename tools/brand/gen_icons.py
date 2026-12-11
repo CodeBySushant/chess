@@ -93,7 +93,7 @@ def main(res, preview=None):
     open(f'{res}/values/colors.xml', 'w').write(
         '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
         '    <color name="ic_launcher_background">#0B8F63</color>\n'
-        '    <color name="splash_background">#121314</color>\n</resources>\n')
+        '    <color name="splash_background">#0E1116</color>\n</resources>\n')
     if preview:
         sheet = cairo.ImageSurface(cairo.FORMAT_ARGB32, 900, 330)
         c = cairo.Context(sheet); c.set_source_rgb(*GRAPHITE); c.paint()

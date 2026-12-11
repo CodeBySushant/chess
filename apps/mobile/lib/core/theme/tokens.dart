@@ -7,12 +7,14 @@ abstract final class KColors {
   static const emeraldDeep = Color(0xFF0B8F63);
   static const emeraldSoft = Color(0xFF6EE7B7);
   static const gold = Color(0xFFD4A84B);
+  static const goldLight = Color(0xFFF4D58D);
+  static const goldDeep = Color(0xFFC08E3A);
 
   // Dark surfaces (graphite → charcoal)
-  static const graphite = Color(0xFF121314);
-  static const charcoal = Color(0xFF1B1D1F);
-  static const charcoalRaised = Color(0xFF24272A);
-  static const charcoalBorder = Color(0xFF2F3337);
+  static const graphite = Color(0xFF0E1116);
+  static const charcoal = Color(0xFF181C23);
+  static const charcoalRaised = Color(0xFF20252E);
+  static const charcoalBorder = Color(0xFF2A303A);
 
   // Light surfaces (warm neutrals)
   static const paper = Color(0xFFF7F5F1);

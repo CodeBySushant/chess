@@ -23,3 +23,13 @@ String greeting([DateTime? now]) {
   if (h < 17) return 'Good afternoon';
   return 'Good evening';
 }
+
+/// "just now", "5m ago", "2h ago", "3d ago", then a date.
+String timeAgo(DateTime t, {DateTime? now}) {
+  final d = (now ?? DateTime.now()).difference(t);
+  if (d.inMinutes < 1) return 'just now';
+  if (d.inMinutes < 60) return '${d.inMinutes}m ago';
+  if (d.inHours < 24) return '${d.inHours}h ago';
+  if (d.inDays < 7) return '${d.inDays}d ago';
+  return '${t.day} ${_months[t.month - 1]}';
+}

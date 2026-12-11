@@ -56,7 +56,7 @@ abstract final class AppTheme {
       outlineVariant: border,
     );
 
-    final base = ThemeData(useMaterial3: true, colorScheme: scheme, brightness: brightness);
+    final base = ThemeData(useMaterial3: true, colorScheme: scheme, brightness: brightness, fontFamily: 'Outfit');
     final text = base.textTheme.apply(bodyColor: ink, displayColor: ink);
 
     return base.copyWith(
@@ -118,6 +118,24 @@ abstract final class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: isDark ? const Color(0xFF12161C) : surface,
+        indicatorColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        height: 72,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(
+            size: 26,
+            color: s.contains(WidgetState.selected) ? (isDark ? KColors.goldLight : KColors.goldDeep) : inkMuted,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => text.labelMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: s.contains(WidgetState.selected) ? (isDark ? KColors.goldLight : KColors.goldDeep) : inkMuted,
+          ),
+        ),
+      ),
       listTileTheme: ListTileThemeData(
         iconColor: inkMuted,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(KRadius.md)),
